@@ -4,6 +4,7 @@
 
 // flag = in[0]. Expected: out[0] = abs(flag ? 2.0 : -0.0), so +0.0 (00000000) for flag == 0.
 // ptxas -O1 and above drops the abs and stores -0.0 (80000000).
+// expect: nonzero=40000000 zero=00000000
 .visible .entry k(.param .u64 in, .param .u64 out)
 {
 	.reg .pred %p<2>;

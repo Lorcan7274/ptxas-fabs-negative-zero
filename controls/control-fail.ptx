@@ -1,0 +1,20 @@
+.version 7.8
+.target sm_89
+.address_size 64
+
+// flag = in[0]. Expected: out[0] = abs(flag ? 2.0 : -0.0), so +0.0 (00000000) for flag == 0.
+// Control: no absolute value at all, so storing -0.0 is what this PTX asks for. Expected to fail.
+// expect: nonzero=40000000 zero=00000000
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<2>;
+	.reg .b32 %r<4>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	setp.ne.b32 %p1, %r1, 0;
+	selp.f32 %r2, 0f40000000, 0f80000000, %p1;
+	st.global.b32 [%rd2], %r2;
+	ret;
+}

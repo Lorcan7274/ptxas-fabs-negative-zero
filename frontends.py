@@ -2,7 +2,14 @@
 """Compile the kernel of repro.cu with nvcc and with clang, assemble the PTX with each ptxas
 at -O0 and -O3, hand it to the driver JIT, and run every build on the GPU.
 
-usage: python3 frontends.py [--arch sm_89] [--clang PATH] [--clang-args "..."] [--write results/frontends.md]
+A front end writes a recent `.version` into its PTX, which older ptxas releases reject. For
+those the PTX is assembled again with only that line lowered, to 8.3 and then 7.8.
+
+usage: python3 frontends.py [--arch sm_89] [--ptxas PATH]... [--clang PATH] [--clang-args "..."]
+                            [--write results/frontends.md]
+       default ptxas: every ~/ptxas-versions/**/ptxas, else ptxas in PATH
+       default clang: the build used for this repo's results; pass --clang "" to skip it
+exit status: 0 if every front end produced PTX, 2 if one failed
 """
 import argparse, ctypes, glob, os, re, shlex, shutil, struct, subprocess, sys, tempfile
 
@@ -43,7 +50,7 @@ def version(p):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arch", default="sm_89"); ap.add_argument("--write")
+    ap.add_argument("--arch", default="sm_89"); ap.add_argument("--write"); ap.add_argument("--ptxas", action="append")
     ap.add_argument("--clang", default=os.path.expanduser("~/nvptx-fpclass-scratch/bin/clang.old"))
     ap.add_argument("--clang-args", default="--target=x86_64-unknown-linux-gnu -resource-dir " + os.path.expanduser("~/nvptx-fpclass-scratch/build/lib/clang/24") + " --cuda-path=/opt/cuda -Wno-unknown-cuda-version")
     a = ap.parse_args()
@@ -54,42 +61,49 @@ def main():
     ck(cuda.cuDeviceGet(ctypes.byref(dev), 0), "device"); ck(cuda.cuDevicePrimaryCtxRetain(ctypes.byref(ctx), dev), "context"); ck(cuda.cuCtxSetCurrent(ctx), "context")
     din, dout = ctypes.c_uint64(), ctypes.c_uint64()
     ck(cuda.cuMemAlloc_v2(ctypes.byref(din), 64), "alloc"); ck(cuda.cuMemAlloc_v2(ctypes.byref(dout), 256), "alloc")
-    ptxas = sorted(glob.glob(os.path.expanduser("~/ptxas-versions/*/nvidia/*/bin/ptxas"))) or [shutil.which("ptxas")]
-    ptxas = sorted({version(p): p for p in ptxas}.items(), key=lambda kv: [int(x) for x in kv[0].split(".")])
+    ptxas = a.ptxas or sorted(glob.glob(os.path.expanduser("~/ptxas-versions/*/nvidia/*/bin/ptxas"))) or [shutil.which("ptxas")]
+    ptxas = [p for p in ptxas if p]
+    if not ptxas: sys.exit("no ptxas found: pass --ptxas PATH")
+    ptxas = sorted({version(p): p for p in ptxas}.items(), key=lambda kv: [int(x) for x in kv[0].split(".")]); status = 0
     src = os.path.join(HERE, "repro.cu"); out = ["# Front ends\n", f"The kernel of `repro.cu` compiled to PTX by each front end, then assembled and run on the GPU (`{a.arch}`).",
-                                                 f"Each ptxas cell is the number of wrong values out of {3 * len(FLAGS)} at -O0 / -O3; n/a means that ptxas rejects the PTX.\n"]
+                                                 f"Each ptxas cell is the number of wrong values out of {3 * len(FLAGS)} at -O0 / -O3; n/a means that ptxas rejects the PTX.",
+                                                 "A cell marked * used the PTX with its `.version` line lowered, because that release rejects the version the",
+                                                 "front end wrote. Nothing else in the PTX was changed.\n"]
     with tempfile.TemporaryDirectory() as tmp:
         fe = []
         for o in ("", "-O0", "-O3"):
             p = os.path.join(tmp, f"nvcc{o}.ptx")
-            if subprocess.run(["nvcc", *o.split(), f"-arch={a.arch}", "-ptx", src, "-o", p], capture_output=True).returncode == 0:
-                fe.append((f"nvcc {version('nvcc')} {o or '(default)'}", p))
-        if os.path.exists(a.clang):
-            for o in ("-O1", "-O2", "-O3"):
+            r = subprocess.run(["nvcc", *o.split(), f"-arch={a.arch}", "-ptx", src, "-o", p], capture_output=True, text=True)
+            if r.returncode == 0: fe.append((f"nvcc {version('nvcc')} {o or '(default)'}", p))
+            else: out.append(f"nvcc {o} failed: {(r.stderr.strip().splitlines() or [''])[-1]}\n"); status = 2
+        if a.clang and not os.path.exists(a.clang): out.append(f"clang not found at {a.clang}; its rows are missing.\n"); status = 2
+        if a.clang and os.path.exists(a.clang):
+            for o in ("-O0", "-O1", "-O2", "-O3"):
                 p = os.path.join(tmp, f"clang{o}.ptx")
                 r = subprocess.run([a.clang, *shlex.split(a.clang_args), "-x", "cuda", "--cuda-device-only", f"--cuda-gpu-arch={a.arch}", "-S", o, src, "-o", p], capture_output=True, text=True)
                 if r.returncode == 0: fe.append((f"clang {o}", p))
-                else: out.append(f"clang {o} failed: {r.stderr.strip().splitlines()[-1] if r.stderr.strip() else ''}\n")
+                else: out.append(f"clang {o} failed: {r.stderr.strip().splitlines()[-1] if r.stderr.strip() else ''}\n"); status = 2
         out.append("| front end | pattern in the PTX | " + " | ".join(f"ptxas {v}" for v, _ in ptxas) + " | driver JIT |"); out.append("|---|---|" + "---|" * (len(ptxas) + 1))
         for name, p in fe:
             t = open(p).read(); entry = re.search(r"\.entry (\w+)", t)[1]
             pat = "; ".join(sorted(set(re.sub(r"\s+", " ", m).strip() for m in re.findall(r"(?:selp\.f32|abs\.f32|copysign\.f32|and\.b32)\s[^;]*", t))))
-            low = re.sub(r"\.version \S+", ".version 7.8", t); cells = []
+            lows = [t] + [re.sub(r"(?m)^\.version \S+", ".version " + pv, t) for pv in ("8.3", "7.8")]; cells = []
             for v, px in ptxas:
                 r2 = []
                 for lvl in (0, 3):
                     c = os.path.join(tmp, "a.cubin"); ok = False
-                    for text in (t, low):  # as emitted, then with .version lowered for older ptxas
+                    for k, text in enumerate(lows):  # as emitted, then with .version lowered for older ptxas
                         q = os.path.join(tmp, "a.ptx"); open(q, "w").write(text)
                         if subprocess.run([px, f"-arch={a.arch}", f"-O{lvl}", q, "-o", c], capture_output=True).returncode == 0: ok = True; break
                     if not ok: r2.append("n/a"); continue
-                    w = run(open(c, "rb").read(), entry, din, dout); r2.append("n/a" if w is None else str(w))
+                    w = run(open(c, "rb").read(), entry, din, dout); r2.append("n/a" if w is None else str(w) + ("*" if k else ""))
                 cells.append(f"{r2[0]} / {r2[1]}")
             j = run(t.encode() + b"\0", entry, din, dout)
             out.append(f"| {name} | `{pat}` | " + " | ".join(cells) + f" | {'n/a' if j is None else j} |")
     text = "\n".join(out) + "\n"; print(text)
     if a.write: open(a.write, "w").write(text)
+    return status
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Run repro.ptx on the GPU and compare against the expected result.
+"""Run repro.ptx (or select.ptx, or a control) on the GPU and compare against the expected result.
 
 Builds the kernel with ptxas at -O0 to -O3 and also hands the PTX to the driver's JIT
 compiler. Needs an NVIDIA driver; ptxas is only needed for the cubins (pass --ptxas, or it
 is looked up in PATH and /opt/cuda/bin). Give --ptxas several times to compare releases.
 
-usage: python3 run.py [--ptx repro.ptx] [--ptxas PATH]... [--arch sm_89] [--runs 3]
+usage: python3 run.py [--ptx repro.ptx] [--ptxas PATH]... [--arch sm_89] [--runs 3] [--verbose]
+exit status: 0 every build correct, 1 a build gave a wrong result, 2 a build could not be
+             assembled or loaded
 """
 import argparse, ctypes, os, re, shutil, struct, subprocess, sys, tempfile
 
@@ -19,9 +21,12 @@ def ck(r, what):
         sys.exit(f"{what} failed: {r} {s.value.decode() if s.value else ''}")
 
 
+EXPECT = {}
+
+
 def expected(flag):
-    # out[0] = abs(flag ? 2.0 : -0.0)
-    return 0x40000000 if flag else 0x00000000
+    # each PTX file states its expected words in a "// expect: nonzero=... zero=..." line
+    return EXPECT["nonzero"] if flag else EXPECT["zero"]
 
 
 INPUTS = [0, 1, 2, 0x80000000, 0xFFFFFFFF, 0x3F800000]
@@ -29,8 +34,7 @@ INPUTS = [0, 1, 2, 0x80000000, 0xFFFFFFFF, 0x3F800000]
 
 def load(image):
     mod = ctypes.c_void_p()
-    r = cuda.cuModuleLoadData(ctypes.byref(mod), image)
-    if r != 0:
+    if cuda.cuModuleLoadData(ctypes.byref(mod), image) != 0:
         return None
     fn = ctypes.c_void_p()
     ck(cuda.cuModuleGetFunction(ctypes.byref(fn), mod, b"k"), "cuModuleGetFunction")
@@ -55,6 +59,10 @@ def version(ptxas):
     return m[1] if m else ptxas
 
 
+def retarget(text, arch, ptx_version):
+    return re.sub(r"(?m)^\.target \S+", ".target " + arch, re.sub(r"(?m)^\.version \S+", ".version " + ptx_version, text))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ptx", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "repro.ptx"))
@@ -64,6 +72,8 @@ def main():
     ap.add_argument("--verbose", action="store_true", help="print every wrong value")
     a = ap.parse_args()
     ptxas = a.ptxas or [p for p in (shutil.which("ptxas"), "/opt/cuda/bin/ptxas") if p and os.path.exists(p)][:1]
+    if not ptxas:
+        print("no ptxas found: only the driver JIT will be tested (pass --ptxas PATH)")
 
     ck(cuda.cuInit(0), "cuInit")
     dev, ctx = ctypes.c_int(), ctypes.c_void_p()
@@ -77,21 +87,31 @@ def main():
     ck(cuda.cuMemAlloc_v2(ctypes.byref(din), 16), "cuMemAlloc")
     ck(cuda.cuMemAlloc_v2(ctypes.byref(dout), 16), "cuMemAlloc")
 
-    ptx = open(a.ptx, "rb").read()
-    builds = []
+    text = open(a.ptx).read()
+    m = re.search(r"// expect: nonzero=([0-9a-f]{8}) zero=([0-9a-f]{8})", text)
+    if not m:
+        sys.exit(f"{a.ptx}: no '// expect: nonzero=XXXXXXXX zero=XXXXXXXX' line")
+    EXPECT.update(nonzero=int(m[1], 16), zero=int(m[2], 16))
+    builds = []  # (name, image or None, reason)
     with tempfile.TemporaryDirectory() as tmp:
         for p in ptxas:
             for o in range(4):
-                cubin = os.path.join(tmp, f"k{len(builds)}.cubin")
-                r = subprocess.run([p, f"-arch={a.arch}", f"-O{o}", a.ptx, "-o", cubin], capture_output=True)
-                builds.append((f"ptxas {version(p)} -O{o}", open(cubin, "rb").read() if r.returncode == 0 else None))
-    builds.append(("driver JIT", ptx + b"\0"))
+                src, cubin, err = os.path.join(tmp, "k.ptx"), os.path.join(tmp, "k.cubin"), ""
+                for pv in ("7.8", "8.6", "8.7"):  # the newest architectures need a newer PTX version
+                    open(src, "w").write(retarget(text, a.arch, pv))
+                    r = subprocess.run([p, f"-arch={a.arch}", f"-O{o}", src, "-o", cubin], capture_output=True, text=True)
+                    if r.returncode == 0:
+                        break
+                    err = (r.stderr.strip().splitlines() or ["ptxas failed"])[0]
+                builds.append((f"ptxas {version(p)} -O{o}", open(cubin, "rb").read() if r.returncode == 0 else None, err))
+    builds.append(("driver JIT", retarget(text, a.arch, "7.8").encode() + b"\0", ""))
 
-    bad = 0
-    for name, image in builds:
+    status = 0
+    for name, image, err in builds:
         fn = load(image) if image else None
         if fn is None:
-            print(f"{name}: could not build or load")
+            print(f"{name}: could not {'build' if image is None else 'load'}{': ' + err if err else ''}")
+            status = 2
             continue
         wrong, seen = set(), {}
         for _ in range(a.runs):
@@ -103,12 +123,11 @@ def main():
         print(f"{name}: {len(wrong)}/{len(INPUTS)} inputs wrong over {a.runs} runs")
         if a.verbose or name == "driver JIT":
             for flag in sorted(seen):
-                e = expected(flag)
                 for g in sorted(seen[flag]):
-                    print(f"    flag={flag:#010x}: got {g:08x}, expected {e:08x}")
-        if wrong and not name.endswith("-O0"):
-            bad = 1
-    return bad
+                    print(f"    flag={flag:#010x}: got {g:08x}, expected {expected(flag):08x}")
+        if wrong:
+            status = max(status, 1)
+    return status
 
 
 if __name__ == "__main__":
