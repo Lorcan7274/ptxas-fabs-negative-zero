@@ -8,16 +8,16 @@ I produced the results in this repo in December 2026 on the laptop described bel
 | GPU | NVIDIA GeForce RTX 4070 Laptop GPU, compute capability 8.9 (sm_89) |
 | Driver | 620.85.02, CUDA 13.5 driver API |
 | System toolkit | Arch package cuda in /opt/cuda: nvcc and ptxas V13.5.79, nvdisasm V13.5.76 |
+| nvdisasm for 12.x cubins | V12.9.88, from NVIDIA's redist archive `cuda_nvdisasm-linux-x86_64-12.9.88-archive.tar.xz` (the 13.x one cannot read sm_72 and older) |
 | Python | 3.14.10 (the scripts use only the standard library and libcuda.so.1) |
-| clang | 24.0.0git, built from upstream commit 696366fb3d (used only in `frontends.md`) |
+| clang | 24.0.0git, a local build of upstream LLVM (used only in `frontends.md`; the binary does not record its commit) |
 
 No other GPU was used. Results for other architectures come from reading SASS and are marked as such.
 
 ## Other ptxas versions
 
 Taken from NVIDIA's PyPI wheels (`nvidia-cuda-nvcc-cu12` for 12.x, `nvidia-cuda-nvcc` for
-13.x), the newest patch release of each minor version, plus 12.2.91 to narrow the
-regression. Each wheel was checked against the sha256 PyPI publishes and unpacked into
+13.x): the newest patch release of each minor version, plus 12.2.91. Each wheel was checked against the sha256 PyPI publishes and unpacked into
 its own folder under `~/ptxas-versions/`. There is no 12.7 release.
 
 | ptxas | wheel | wheel sha256 |
