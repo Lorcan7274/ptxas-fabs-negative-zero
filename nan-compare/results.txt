@@ -1,0 +1,63 @@
+== nan-compare/nan-fold-abs-ge.ptx  (entry k, in=1 out=1, 32 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         5          5          5          
+12.1.105  ok         5          5          5          
+12.2.91   ok         5          5          5          
+12.2.140  ok         5          5          5          
+12.3.107  ok         5          5          5          
+12.4.131  ok         5          5          5          
+12.5.82   ok         5          5          5          
+12.6.85   ok         5          5          5          
+12.8.93   ok         5          5          5          
+12.9.86   ok         5          5          5          
+13.0.88   ok         5          5          5          
+13.1.115  ok         5          5          5          
+13.2.86   ok         5          5          5          
+13.3.73   ok         5          5          5          
+13.4.92   ok         5          5          5          
+13.5.79   ok         5          5          5          
+driver JIT: 5    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (5 cases):
+   in=[7fc00000] want=[00000000] got=[00000001]
+   in=[ffc00000] want=[00000000] got=[00000001]
+== nan-compare/nan-fold-control-geu.ptx  (entry k, in=1 out=1, 32 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+== nan-compare/nan-fold-sin-ge.ptx  (entry k, in=1 out=1, 32 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         7          7          7          
+12.1.105  ok         7          7          7          
+12.2.91   ok         7          7          7          
+12.2.140  ok         7          7          7          
+12.3.107  ok         7          7          7          
+12.4.131  ok         7          7          7          
+12.5.82   ok         7          7          7          
+12.6.85   ok         7          7          7          
+12.8.93   ok         7          7          7          
+12.9.86   ok         7          7          7          
+13.0.88   ok         7          7          7          
+13.1.115  ok         7          7          7          
+13.2.86   ok         7          7          7          
+13.3.73   ok         7          7          7          
+13.4.92   ok         7          7          7          
+13.5.79   ok         7          7          7          
+driver JIT: 7    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (7 cases):
+   in=[7f800000] want=[00000000] got=[00000001]
+   in=[ff800000] want=[00000000] got=[00000001]
