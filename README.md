@@ -2,7 +2,7 @@
 
 Places where NVIDIA's `ptxas` produces wrong code at -O1 and above, which is what `nvcc`
 uses by default. Each folder holds one family: a README, small PTX files that show it, and
-where I found one, the CUDA C++ that reaches it. None of these is reported to NVIDIA yet.
+where I found one, the CUDA C++ that reaches it. The NaN compare fold is reported to NVIDIA as bug 7347323; the others are not reported yet.
 
 Everything was run on one GPU, an RTX 4070 Laptop (sm_89, driver 620.85.02), with 16 ptxas
 releases from 12.0.140 to 13.5.79 and with the driver's JIT compiler. -O0 is correct in

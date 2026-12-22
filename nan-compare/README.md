@@ -1,6 +1,6 @@
 # Ordered compare folded to true for NaN
 
-Not yet reported to NVIDIA.
+Reported to NVIDIA as bug 7347323 (2026-12-22).
 
 An ordered float compare is false when either operand is NaN. At -O1 and above, ptxas
 replaces some ordered compares by "true" when it knows the range of the operand, and
