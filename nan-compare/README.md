@@ -56,10 +56,16 @@ The `.rn` exception matters for C++: nvcc emits `fma.rn` for `x*x + y*y`, so
 
 ## Others who met it
 
-Two other projects describe the same fold. I did not compare their code with mine.
+Two other projects describe the same fold and work around it in their own code generators.
+I read both pull requests; I did not run their code. Neither says it was reported to NVIDIA.
 
-- https://github.com/beehive-lab/TornadoVM/pull/1337
-- https://github.com/KrispWaffle/intellect/pull/378
+- https://github.com/beehive-lab/TornadoVM/pull/1337 (November 2026, CUDA 12.6, RTX 4090):
+  "NVIDIA's PTX assembler folds a comparison like this to `true` and drops the NaN case",
+  with `fabsf(x) > -1`, `fabsf(x) >= 0` and `x * x >= 0` among the cases. Found by their
+  own fuzzer.
+- https://github.com/KrispWaffle/intellect/pull/378 (December 2026, sm_86 and sm_120):
+  "`ptxas` folds `abs.f32` into ordered comparisons assuming `|x| >= 0`". The same pull
+  request also works around the sign-of-zero fold in [../sign-of-zero](../sign-of-zero/).
 
 ## Not verified
 

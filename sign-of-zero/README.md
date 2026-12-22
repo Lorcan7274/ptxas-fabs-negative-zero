@@ -327,6 +327,13 @@ and checksums are in [results/environment.md](results/environment.md).
 - [results/environment.md](results/environment.md): tool versions and checksums.
 - [controls/](controls): two kernels that show the scripts can tell right from wrong.
 
+## Others who met it
+
+https://github.com/KrispWaffle/intellect/pull/378 (December 2026) describes "`ptxas`
+`FSET.BF` and `SEL+I2FP` folds that turn `-0.0f` into `+0.0f`" and works around them. I
+read the pull request; I did not run its code. It does not say the fold was reported to
+NVIDIA.
+
 ## Not verified
 
 - Any GPU other than sm_89. Other architectures were checked in SASS only, and sm_50 to
