@@ -1,0 +1,25 @@
+.version 7.8
+.target sm_89
+.address_size 64
+
+// y = in[0] (float bits), w = in[1]. Expected: out[0] = w < 0 ? 0 : 33 + (y == 0 under flush-to-zero).
+// Control: the compare has no .ftz, so comparing a subnormal as itself is what this PTX asks for. Expected to fail.
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<3>;
+	.reg .b32 %r<5>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	ld.global.b32 %r2, [%rd1+4];
+	mov.b32 %r4, 0;
+	setp.lt.s32 %p2, %r2, 0;
+	@%p2 bra DONE;
+	setp.eq.f32 %p1, %r1, 0f00000000;
+	selp.b32 %r3, 1, 0, %p1;
+	add.s32 %r4, %r3, 33;
+DONE:
+	st.global.b32 [%rd2], %r4;
+	ret;
+}
