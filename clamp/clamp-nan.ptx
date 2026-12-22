@@ -1,0 +1,20 @@
+.version 7.8
+.target sm_89
+.address_size 64
+
+// r = max(min(x, 1.0), 0.0). For NaN x the manual gives min = 1.0, max = 1.0. ptxas -O1+ emits FADD.SAT: 0.0.
+// words: in=1 out=1
+// values: floats
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p;
+	.reg .b32 %x, %y, %t, %r;
+	.reg .b64 %pi, %po;
+	ld.param.u64 %pi, [in];
+	ld.param.u64 %po, [out];
+	ld.global.b32 %x, [%pi+0];
+	min.f32 %t, %x, 0f3F800000;
+	max.f32 %r, %t, 0f00000000;
+	st.global.b32 [%po], %r;
+	ret;
+}

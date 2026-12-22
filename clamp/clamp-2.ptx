@@ -1,0 +1,20 @@
+.version 7.8
+.target sm_89
+.address_size 64
+
+// control: r = max(min(x, 2.0), 0.0): not a [0,1] clamp, stays two FMNMX.
+// words: in=1 out=1
+// values: floats
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p;
+	.reg .b32 %x, %y, %t, %r;
+	.reg .b64 %pi, %po;
+	ld.param.u64 %pi, [in];
+	ld.param.u64 %po, [out];
+	ld.global.b32 %x, [%pi+0];
+	min.f32 %t, %x, 0f40000000;
+	max.f32 %r, %t, 0f00000000;
+	st.global.b32 [%po], %r;
+	ret;
+}
