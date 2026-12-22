@@ -1,0 +1,23 @@
+.version 7.8
+.target sm_89
+.address_size 64
+
+// words: in=2 out=1
+// values: flags
+// control: the predicate is the AND of two compares. Expected (a && b) ? -1.0 : -0.0. Correct everywhere (FSEL kept).
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<4>;
+	.reg .b32 %r<10>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	ld.global.b32 %r2, [%rd1+4];
+	setp.ne.b32 %p2, %r1, 0;
+	setp.ne.b32 %p3, %r2, 0;
+	and.pred %p1, %p2, %p3;
+	selp.f32 %r9, 0fBF800000, 0f80000000, %p1;
+	st.global.b32 [%rd2], %r9;
+	ret;
+}

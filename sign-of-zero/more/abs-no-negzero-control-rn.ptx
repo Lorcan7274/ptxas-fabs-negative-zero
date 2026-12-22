@@ -1,0 +1,22 @@
+.version 7.8
+.target sm_89
+.address_size 64
+
+// words: in=1 out=1
+// values: flags
+// control for b5-no-negzero.ptx: mul.rn.f32. Correct everywhere.
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<4>;
+	.reg .b32 %r<10>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	setp.ne.b32 %p1, %r1, 0;
+	selp.f32 %r4, 0fBF800000, 0f00000000, %p1;
+	mul.rn.f32 %r5, %r4, 0fC0000000;
+	abs.f32 %r9, %r5;
+	st.global.b32 [%rd2], %r9;
+	ret;
+}

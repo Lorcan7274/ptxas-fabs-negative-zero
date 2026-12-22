@@ -1,0 +1,23 @@
+.version 7.8
+.target sm_89
+.address_size 64
+
+// words: in=2 out=1
+// values: flags floats
+// flag = in[0], x = in[1]. Expected: out = x / (flag ? -1.0 : -0.0); for flag == 0 and x = 2.0 that is -inf (ff800000).
+// ptxas -O1 and above divides by +0.0 and stores +inf (7f800000).
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<4>;
+	.reg .b32 %r<10>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	ld.global.b32 %r2, [%rd1+4];
+	setp.ne.b32 %p1, %r1, 0;
+	selp.f32 %r5, 0fBF800000, 0f80000000, %p1;
+	div.rn.f32 %r9, %r2, %r5;
+	st.global.b32 [%rd2], %r9;
+	ret;
+}

@@ -1,0 +1,350 @@
+== sign-of-zero/more/abs-absneg.ptx  (entry k, in=1 out=1, 6 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         1          1          1          
+12.1.105  ok         1          1          1          
+12.2.91   ok         1          1          1          
+12.2.140  ok         1          1          1          
+12.3.107  ok         1          1          1          
+12.4.131  ok         1          1          1          
+12.5.82   ok         1          1          1          
+12.6.85   ok         1          1          1          
+12.8.93   ok         1          1          1          
+12.9.86   ok         1          1          1          
+13.0.88   ok         1          1          1          
+13.1.115  ok         1          1          1          
+13.2.86   ok         1          1          1          
+13.3.73   ok         1          1          1          
+13.4.92   ok         1          1          1          
+13.5.79   ok         1          1          1          
+driver JIT: 1    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (1 cases):
+   in=[00000000] want=[00000000] got=[80000000]
+== sign-of-zero/more/abs-control-both-zero.ptx  (entry k, in=1 out=1, 6 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+== sign-of-zero/more/abs-control-inf.ptx  (entry k, in=1 out=1, 6 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+== sign-of-zero/more/abs-copysign-value-control-and.ptx  (entry k, in=2 out=1, 192 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+== sign-of-zero/more/abs-copysign-value.ptx  (entry k, in=2 out=1, 192 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         32         32         32         
+12.1.105  ok         32         32         32         
+12.2.91   ok         32         32         32         
+12.2.140  ok         32         32         32         
+12.3.107  ok         32         32         32         
+12.4.131  ok         32         32         32         
+12.5.82   ok         32         32         32         
+12.6.85   ok         32         32         32         
+12.8.93   ok         32         32         32         
+12.9.86   ok         32         32         32         
+13.0.88   ok         32         32         32         
+13.1.115  ok         32         32         32         
+13.2.86   ok         32         32         32         
+13.3.73   ok         32         32         32         
+13.4.92   ok         32         32         32         
+13.5.79   ok         32         32         32         
+driver JIT: 32    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (32 cases):
+   in=[00000000 00000000] want=[00000000] got=[80000000]
+   in=[00000000 80000000] want=[00000000] got=[80000000]
+== sign-of-zero/more/abs-min-negzero.ptx  (entry k, in=1 out=1, 32 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         32         32         32         
+12.1.105  ok         32         32         32         
+12.2.91   ok         32         32         32         
+12.2.140  ok         32         32         32         
+12.3.107  ok         32         32         32         
+12.4.131  ok         32         32         32         
+12.5.82   ok         32         32         32         
+12.6.85   ok         32         32         32         
+12.8.93   ok         32         32         32         
+12.9.86   ok         32         32         32         
+13.0.88   ok         32         32         32         
+13.1.115  ok         32         32         32         
+13.2.86   ok         32         32         32         
+13.3.73   ok         32         32         32         
+13.4.92   ok         32         32         32         
+13.5.79   ok         32         32         32         
+driver JIT: 32    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (32 cases):
+   in=[00000000] want=[00000000] got=[80000000]
+   in=[80000000] want=[00000000] got=[80000000]
+== sign-of-zero/more/abs-negabs-reg-arm.ptx  (entry k, in=2 out=1, 192 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         57         57         57         
+12.1.105  ok         57         57         57         
+12.2.91   ok         57         57         57         
+12.2.140  ok         57         57         57         
+12.3.107  ok         57         57         57         
+12.4.131  ok         57         57         57         
+12.5.82   ok         57         57         57         
+12.6.85   ok         57         57         57         
+12.8.93   ok         57         57         57         
+12.9.86   ok         57         57         57         
+13.0.88   ok         57         57         57         
+13.1.115  ok         57         57         57         
+13.2.86   ok         57         57         57         
+13.3.73   ok         57         57         57         
+13.4.92   ok         57         57         57         
+13.5.79   ok         57         57         57         
+driver JIT: 57    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (57 cases):
+   in=[00000000 00000000] want=[80000000] got=[00000000]
+   in=[00000000 80000000] want=[80000000] got=[00000000]
+== sign-of-zero/more/abs-no-negzero-control-rn.ptx  (entry k, in=1 out=1, 6 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+== sign-of-zero/more/abs-no-negzero.ptx  (entry k, in=1 out=1, 6 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         1          1          1          
+12.1.105  ok         1          1          1          
+12.2.91   ok         1          1          1          
+12.2.140  ok         1          1          1          
+12.3.107  ok         1          1          1          
+12.4.131  ok         1          1          1          
+12.5.82   ok         1          1          1          
+12.6.85   ok         1          1          1          
+12.8.93   ok         1          1          1          
+12.9.86   ok         1          1          1          
+13.0.88   ok         1          1          1          
+13.1.115  ok         1          1          1          
+13.2.86   ok         1          1          1          
+13.3.73   ok         1          1          1          
+13.4.92   ok         1          1          1          
+13.5.79   ok         1          1          1          
+driver JIT: 1    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (1 cases):
+   in=[00000000] want=[00000000] got=[80000000]
+== sign-of-zero/more/abs-reg-arm-control-rn.ptx  (entry k, in=2 out=1, 192 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+== sign-of-zero/more/abs-reg-arm.ptx  (entry k, in=2 out=1, 192 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         32         32         32         
+12.1.105  ok         32         32         32         
+12.2.91   ok         32         32         32         
+12.2.140  ok         32         32         32         
+12.3.107  ok         32         32         32         
+12.4.131  ok         32         32         32         
+12.5.82   ok         32         32         32         
+12.6.85   ok         32         32         32         
+12.8.93   ok         32         32         32         
+12.9.86   ok         32         32         32         
+13.0.88   ok         32         32         32         
+13.1.115  ok         32         32         32         
+13.2.86   ok         32         32         32         
+13.3.73   ok         32         32         32         
+13.4.92   ok         32         32         32         
+13.5.79   ok         32         32         32         
+driver JIT: 32    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (32 cases):
+   in=[00000000 00000000] want=[00000000] got=[80000000]
+   in=[00000000 80000000] want=[00000000] got=[80000000]
+== sign-of-zero/more/select-control-and-pred.ptx  (entry k, in=2 out=1, 36 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+== sign-of-zero/more/select-div.ptx  (entry k, in=2 out=1, 192 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         25         25         25         
+12.1.105  ok         25         25         25         
+12.2.91   ok         25         25         25         
+12.2.140  ok         25         25         25         
+12.3.107  ok         25         25         25         
+12.4.131  ok         25         25         25         
+12.5.82   ok         25         25         25         
+12.6.85   ok         25         25         25         
+12.8.93   ok         25         25         25         
+12.9.86   ok         25         25         25         
+13.0.88   ok         25         25         25         
+13.1.115  ok         25         25         25         
+13.2.86   ok         25         25         25         
+13.3.73   ok         25         25         25         
+13.4.92   ok         25         25         25         
+13.5.79   ok         25         25         25         
+driver JIT: 25    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (25 cases):
+   in=[00000000 00000001] want=[ff800000] got=[7f800000]
+   in=[00000000 80000001] want=[7f800000] got=[ff800000]
+== sign-of-zero/more/select-fsetbf-control-2.ptx  (entry k, in=2 out=1, 1024 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+== sign-of-zero/more/select-fsetbf.ptx  (entry k, in=2 out=1, 1024 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         674        674        674        
+12.1.105  ok         674        674        674        
+12.2.91   ok         674        674        674        
+12.2.140  ok         674        674        674        
+12.3.107  ok         674        674        674        
+12.4.131  ok         674        674        674        
+12.5.82   ok         674        674        674        
+12.6.85   ok         674        674        674        
+12.8.93   ok         674        674        674        
+12.9.86   ok         674        674        674        
+13.0.88   ok         674        674        674        
+13.1.115  ok         674        674        674        
+13.2.86   ok         674        674        674        
+13.3.73   ok         674        674        674        
+13.4.92   ok         674        674        674        
+13.5.79   ok         674        674        674        
+driver JIT: 674    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (674 cases):
+   in=[00000000 00000000] want=[80000000] got=[00000000]
+   in=[00000000 80000000] want=[80000000] got=[00000000]
+== sign-of-zero/more/select-pred-two-uses.ptx  (entry k, in=1 out=1, 6 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         1          1          1          
+12.1.105  ok         1          1          1          
+12.2.91   ok         1          1          1          
+12.2.140  ok         1          1          1          
+12.3.107  ok         1          1          1          
+12.4.131  ok         1          1          1          
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (1 cases):
+   in=[00000000] want=[80000000] got=[00000000]
+== sign-of-zero/more/select-slct.ptx  (entry k, in=1 out=1, 15 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         4          4          4          
+12.1.105  ok         4          4          4          
+12.2.91   ok         4          4          4          
+12.2.140  ok         4          4          4          
+12.3.107  ok         4          4          4          
+12.4.131  ok         4          4          4          
+12.5.82   ok         4          4          4          
+12.6.85   ok         4          4          4          
+12.8.93   ok         4          4          4          
+12.9.86   ok         4          4          4          
+13.0.88   ok         4          4          4          
+13.1.115  ok         4          4          4          
+13.2.86   ok         4          4          4          
+13.3.73   ok         4          4          4          
+13.4.92   ok         4          4          4          
+13.5.79   ok         4          4          4          
+driver JIT: 4    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (4 cases):
+   in=[80000000] want=[80000000] got=[00000000]
+   in=[80000001] want=[80000000] got=[00000000]

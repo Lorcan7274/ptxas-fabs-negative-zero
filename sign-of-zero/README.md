@@ -1,4 +1,4 @@
-# ptxas-fabs-negative-zero
+# Sign of zero: two ptxas folds
 
 Not yet reported to NVIDIA.
 
@@ -9,9 +9,11 @@ default settings is affected: `fabsf` returns a negative zero, and `1.0f / fabsf
 -inf instead of +inf. PTX loaded through the driver's JIT compiler is affected too. All
 16 ptxas releases I tried, 12.0.140 through 13.5.79, do this. -O0 is correct.
 
-While testing this I found a second fold in the same place. A select between -1.0 and
--0.0, with no `abs` at all, stores +0.0. It is described under
-[A second fold](#a-second-fold-the-select-alone).
+There is a second, separate fold with no `abs` at all. A select between 1.0 or -1.0 and
+-0.0 stores +0.0. Ordinary C++ reaches it without writing -0.0: `-(c ? 1.0f : 0.0f)`
+returns +0.0, and dividing by it gives +inf where -inf is due. It is described under
+[A second fold](#a-second-fold-the-select-alone), and it is the one more likely to be
+met in real code.
 
 ## The C++ that triggers it
 
@@ -115,8 +117,8 @@ how ptxas decides.
 
 ## What triggers it
 
-`abs.f32` of a `selp.f32` between two constants, where one is -0.0 and the other is
-positive and finite. I tried 0.5, 2.0, 3.0, 42.0, FLT_MAX, FLT_MIN and the smallest
+The form I studied most is `abs.f32` of a `selp.f32` between two constants, where one is
+-0.0 and the other is positive and finite. I tried 0.5, 2.0, 3.0, 42.0, FLT_MAX, FLT_MIN and the smallest
 subnormal: all of them fail with every release at -O1, -O2 and -O3. For 2.0 I also put
 the zero in the other arm, and changed the condition to `flag & 1` and to
 `(int)flag < 0`. Those fail the same way, and so does `abs(abs(x))`.
@@ -128,15 +130,35 @@ The wrong zero reaches whatever reads the result: `1.0 / abs(x)` gives -inf,
 `copysign(1.0, abs(x))` gives -1.0, the sign bit reads as 1, and `abs(x) * 1.0` is still
 -0.0. `abs(x) + 0.0` is correct.
 
+It is not limited to constants, and no -0.0 has to be written. The files in
+[more/](more/) each fail with all 16 releases at -O1 to -O3 and with the driver JIT
+([more/results.txt](more/results.txt)):
+
+| file | what it computes | stored for the zero case |
+|---|---|---|
+| `abs-reg-arm.ptx` | `abs(flag ? x*x : -0.0)` | -0.0 |
+| `abs-negabs-reg-arm.ptx` | `-abs(flag ? -abs(x) : +0.0)` | +0.0 |
+| `abs-no-negzero.ptx` | `abs((flag ? -1.0 : +0.0) * -2.0)` | -0.0 |
+| `abs-absneg.ptx` | `abs(neg(flag ? 2.0 : -0.0))` | -0.0 |
+| `abs-min-negzero.ptx` | `abs(min(abs(x), -0.0))` | -0.0 |
+| `abs-copysign-value.ptx` | `copysign(x, abs(flag ? 2.0 : -0.0))` | -\|x\| where \|x\| is due |
+
+What these have in common: ptxas can tell the sign of the value from how it was made (a
+square, an `abs`, constants of one sign), it counts -0.0 as "not negative" and +0.0 as
+"not positive", and it then leaves out the `abs` or the `neg(abs)`. The same files are
+correct when the multiply is written `mul.rn.f32`, when an arm is +inf, or when both arms
+are zeros (the `-control-` files).
+
 These are correct:
 
 - `abs` when the other constant is +inf, NaN, +0.0 or -2.0.
 - `neg(abs(x))` when the other constant is -inf or 2.0, or when the pair is -2.0 and -0.0.
 - Neither constant is a zero.
-- Either value is loaded from memory instead of written as a constant.
+- Either value is loaded from memory and used as it is. (A square or an `abs` of a loaded
+  value is not enough: see the table above.)
 - The select is `selp.b32` on the same bit patterns, or a branch that picks the constant.
 - `abs` written as `and.b32` with 0x7fffffff.
-- A plain `neg.f32` of the select, `abs(neg(x))`, and `copysign.f32`.
+- A plain `neg.f32` of the select, `abs(neg(x))` for the pair 2.0 and +0.0, and `copysign.f32`.
 - f64. For f16 there is no `selp.f16`, so the nearest test is `abs.f16` of a `selp.b16`.
   That is correct, but it is not the same pattern.
 
@@ -148,7 +170,7 @@ driver JIT. -O1 and -O2 gave the same results as -O3 everywhere.
 In C++ the same pattern is reached by a ternary, by an `if`/`else` that assigns the two
 constants, and by an inlined helper that returns them. `-fabsf(c ? -2.0f : 0.0f)` and
 `copysignf(c ? 2.0f : -0.0f, 1.0f)` fail as well, the second because nvcc turns it into
-an `abs`. A lookup table, a variable in one arm, a `fabsf` inside a function that is not
+an `abs`. A lookup table, a variable in one arm (but `fabsf(c ? x*x : -0.0f)` fails), a `fabsf` inside a function that is not
 inlined, `copysignf` with a variable sign, and `double` are correct. Every form is its
 own kernel in [forms.cu](forms.cu); the output is in [results/forms.md](results/forms.md).
 
@@ -187,19 +209,36 @@ Integer 0 converts to +0.0, so the sign of the zero is lost.
 | select, stored as it is | ptxas 12.0.140 to 12.6.85 | ptxas 12.8.93 to 13.5.79 | driver JIT |
 |---|---|---|---|
 | -1.0 and -0.0, either arm | **wrong** | **wrong** | **wrong** |
-| 1.0 and -0.0, either arm | **wrong** | correct | correct |
+| 1.0 and -0.0, condition from a float compare (`more/select-fsetbf.ptx`) | **wrong** | **wrong** | **wrong** |
+| 1.0 and -0.0, condition from an integer compare | **wrong** | correct | correct |
 | 1.0 or -1.0 with +0.0 | correct | correct | correct |
 | 2.0 or -2.0 with either zero | correct | correct | correct |
 
-In C++, `c ? -1.0f : -0.0f` returns +0.0 with nvcc 13.5.79 at its default settings (the
-"no fabsf" rows of `forms.cu`).
+With a float compare the SASS is a single `FSET.BF`, which writes 1.0 or +0.0. With an
+integer compare on the older releases it is `SEL R7, RZ, 0x3f800000`. A sweep of 42
+constants against each other found only the pairs of 1.0 or -1.0 with -0.0; 2.0, 3.0 and
+other whole numbers are not folded. The fold does not happen when the condition is two
+compares joined with `and.pred` (`more/select-control-and-pred.ptx`), for f64, or for
+`selp.b32` on the same bits. `slct.f32.s32` is folded too (`more/select-slct.ptx`).
+
+In C++ no -0.0 has to be written, because nvcc moves a negation into the select.
+[more/natural.cu](more/natural.cu), nvcc 13.5.79 at its default settings:
+
+```
+-(c ? 1.0f : 0.0f), c = 0                  00000000  expected 80000000
+-(x > y ? 1.0f : 0.0f), x = 2.5, y = 3     00000000  expected 80000000
+2.5f / -(c ? 1.0f : 0.0f), c = 0           inf       expected -inf
+copysignf(2.5f, -(c ? 1.0f : 0.0f)), c = 0 2.5       expected -2.5
+FAIL: 4 of 4 wrong
+```
+
+With `-Xptxas -O0` all four are right. `-(float)c` and `-(float)(x < y)` are correct.
 
 This is why the main reproducer uses 2.0. With 1.0 the two folds can cancel: ptxas
 12.0.140 to 12.6.85 give the right answer for `abs(flag ? 1.0 : -0.0)`. For 12.6.85 the
 SASS is a select between +0.0 and 1.0 with no `abs`.
 
-I have not looked further into this fold. I tried only the pairs in the table, only f32,
-and `check.sh` does not judge `select.ptx`. A pull request in another project mentions
+`PTX=select.ptx ./check.sh` judges this fold from the SASS. A pull request in another project mentions
 "ptxas FSET.BF and SEL+I2FP folds that turn -0.0f into +0.0f", which reads like the same
 thing. I did not compare their code with mine.
 Source: https://github.com/KrispWaffle/intellect/pull/378
@@ -218,7 +257,8 @@ so I cannot say when this started.
 For other architectures I have only the SASS of `repro.ptx`, and none of it was run
 ([results/coverage.md](results/coverage.md)):
 
-- sm_70 to sm_121: every release drops the `abs` on every architecture it supports.
+- sm_70 to sm_121: every release drops the `abs` on every architecture it supports
+  (sm_107 included).
 - sm_50 to sm_62, which only the 12.x releases support: the code has a different shape,
   an integer select between 2.0 and a word read from the constant bank, with no `abs`.
   For ptxas 12.9.86 on sm_60 I read the bank by hand and it holds 80000000, so that
@@ -253,8 +293,12 @@ Source: https://docs.nvidia.com/cuda/archive/11.5.1/libdevice-users-guide/__nv_f
   every kernel in the file. I did not measure the slowdown. `-G` is correct as well.
 - For the `abs`, clearing the sign bit through the integer bits is correct, and so is
   `fabsf(s) + 0.0f`. `fabsf(s) * 1.0f` does not help. All three are in
-  [forms.cu](forms.cu), each in its own kernel.
-- For the select alone I did not look for a source-level workaround.
+  [forms.cu](forms.cu), each in its own kernel. The `+ 0.0f` form works by arithmetic:
+  the `abs` is still dropped, and -0.0 + 0.0 is +0.0.
+- For the select alone, `-(float)c` in place of `-(c ? 1.0f : 0.0f)` is correct. I did
+  not try other rewrites.
+- For PTX loaded through the driver, `CU_JIT_OPTIMIZATION_LEVEL` 0 gave correct results
+  for every file here.
 
 ## How it was found
 
@@ -295,4 +339,4 @@ and checksums are in [results/environment.md](results/environment.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](../LICENSE).

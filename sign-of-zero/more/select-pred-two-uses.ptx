@@ -1,0 +1,23 @@
+.version 7.8
+.target sm_89
+.address_size 64
+
+// words: in=1 out=1
+// values: flags
+// flag = in[0]. Expected: out = (flag ? -1.0 : -0.0) xor (flag ? 64 : 0), so 80000000 for flag == 0.
+// The predicate has a second user. Wrong with ptxas 12.0.140 to 12.4.131 only.
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<4>;
+	.reg .b32 %r<10>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	setp.ne.b32 %p1, %r1, 0;
+	selp.f32 %r5, 0fBF800000, 0f80000000, %p1;
+	selp.b32 %r6, 64, 0, %p1;
+	xor.b32 %r9, %r5, %r6;
+	st.global.b32 [%rd2], %r9;
+	ret;
+}
