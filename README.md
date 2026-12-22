@@ -47,6 +47,11 @@ target, `--all` uses every release, `--sass 13.5.79:3` prints the SASS.
 `tools/run-all.sh FOLDER` runs every file of a folder; its output is the `results.txt`
 in each folder.
 
+[tools/ptxfuzz](tools/ptxfuzz/) is the fuzzer that found the kernels in `found-by-fuzzer/`.
+It generates random PTX, runs every build on the GPU and compares the results with its own
+interpreter of PTX. Its README says what it needs and how to read its output.
+`tools/sasscheck.py` reads the SASS of a cubin and reports a read of a register that nothing wrote.
+
 The `sign-of-zero` and `flush-to-zero` folders were written first and have their own
 scripts and a `results/` folder as well.
 

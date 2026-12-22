@@ -1,0 +1,22 @@
+.version 7.8
+.target sm_89
+.address_size 64
+
+// words: in=2 out=1
+// values: floats floats
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<3>;
+	.reg .b32 %r<6>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	ld.global.b32 %r2, [%rd1+4];
+	abs.f32 %r3, %r1;
+	add.f32 %r5, %r3, 0f3F800000;
+	setp.gt.f32 %p1, %r5, 0f00000000;
+	selp.b32 %r4, 1, 0, %p1;
+	st.global.b32 [%rd2], %r4;
+	ret;
+}

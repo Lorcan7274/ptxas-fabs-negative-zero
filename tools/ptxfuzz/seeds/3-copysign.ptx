@@ -1,0 +1,25 @@
+.version 8.7
+.target sm_89
+.address_size 64
+
+// in[0] = sign source, in[1] = magnitude bits; expected out[0] = (c == 0) ? +inf bits : (c + 1)
+// where c = copysign(in[1] magnitude, in[0] sign). At -O1 and above, ptxas 12.2 to 13.5
+// emit SASS that reads R0 and P1 without writing them, and drop both loads.
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<2>;
+	.reg .b32 %r<6>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	ld.global.b32 %r2, [%rd1+4];
+	copysign.f32 %r3, %r1, %r2;
+	setp.eq.b32 %p1, %r3, 0;
+	selp.f32 %r4, 0f7F800000, %r3, %p1;
+	@%p1 bra DONE;
+	add.s32 %r4, %r4, 1;
+DONE:
+	st.global.b32 [%rd2], %r4;
+	ret;
+}
