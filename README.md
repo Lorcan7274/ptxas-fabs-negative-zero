@@ -65,10 +65,26 @@ scripts and a `results/` folder as well.
 
 ## Other work on ptxas
 
-I have not compared these with other people's findings, and some may already be known to
-NVIDIA. Projects I know of that test ptxas with generated programs: CUDAsmith, FuzzX, and
+Projects I know of that test ptxas with generated programs: CUDAsmith, FuzzX, and
 "Optimization-Targeted Fuzzing of Closed-Source CUDA Compilers with Parameterized
 Templates" (Zhang et al., 2026).
+
+I read the 87 ptxas cases FuzzX publishes (its `ptx/known-miscompiles` folder, commit
+ee2d7ca of 6 August 2026) and found none that describes a bug in this repository. Almost
+all of them are about integer instructions and loops; none uses a NaN, a negative zero,
+a subnormal or `copysign`. The nearest are:
+
+- m013 and m047, where a `set` or `selp.b32` result of ffffffff is mishandled by a later
+  integer compare. `found-by-fuzzer/selb32-fcmp.ptx` also starts from `selp.b32 -1, 0`,
+  but goes wrong in a float compare.
+- m061, a guarded `neg.f32` that is wrong at -O0, like the two guarded kernels in
+  `found-by-fuzzer/`. A guarded `neg.f32` gave correct results in my test, so I count it
+  as a different bug.
+- m085, where a register set to the bits of 1.0f keeps that value across a write that
+  should replace it. `sign-of-zero/` also involves a constant 1.0, but needs a -0.0.
+
+This was a comparison by reading, not by running their files. I have not compared with
+the bugs the other two projects found, so some of these may still be known to NVIDIA.
 
 ## Not verified
 

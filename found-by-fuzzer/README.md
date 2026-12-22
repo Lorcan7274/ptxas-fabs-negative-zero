@@ -21,8 +21,8 @@ The last two are wrong at every level, so they are compared with the `-ref` file
 them, which writes the guard as a branch. nvcc and LLVM do not put a guard on these
 instructions as far as I have seen, so only hand-written PTX is affected.
 
-Other people fuzz ptxas as well, and some of these may already be known to NVIDIA. I have
-not compared them with the published results of those projects.
+Other people fuzz ptxas as well, and some of these may already be known to NVIDIA. None
+of them is among the 87 cases FuzzX publishes; see the top-level README.
 
 ## Not verified
 
