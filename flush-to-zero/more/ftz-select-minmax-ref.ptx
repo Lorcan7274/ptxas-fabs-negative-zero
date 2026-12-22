@@ -1,0 +1,22 @@
+.version 7.8
+.target sm_89
+.address_size 64
+// words: in=1 out=1
+// values: floats
+// integer-only reference for ftz-select-minmax.ptx: y is kept when its bits are in [0x00800000, 0x7f800000]
+// (a positive normal number or +inf), otherwise the result is 0.
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<3>;
+	.reg .b32 %r<3>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	setp.ge.s32 %p1, %r1, 8388608;
+	setp.le.s32 %p2, %r1, 2139095040;
+	and.pred %p1, %p1, %p2;
+	selp.b32 %r2, %r1, 0, %p1;
+	st.global.b32 [%rd2], %r2;
+	ret;
+}

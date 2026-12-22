@@ -1,0 +1,27 @@
+.version 7.8
+.target sm_89
+.address_size 64
+// words: in=3 out=1
+// values: floats flags floats
+// F1. A compare the PTX combines with a predicate (setp.eq.and.ftz) and a branch taken when the result is true.
+// Expected: out = (w >= 0 && y == 0 under flush-to-zero) ? 0 : z / y.  For a subnormal y and w >= 0 that is 0.
+// ptxas -O1..-O3 emits  FSETP.EQ.AND P1, PT, y, RZ, PT ; @P0 BRA P1  (no .FTZ): the division runs and gives z / 0 = inf or NaN.
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<6>;
+	.reg .b32 %r<14>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];              // y
+	ld.global.b32 %r2, [%rd1+4];            // w
+	ld.global.b32 %r3, [%rd1+8];            // z
+	mov.b32 %r9, 0;
+	setp.ge.s32 %p2, %r2, 0;
+	setp.eq.and.ftz.f32 %p1, %r1, 0f00000000, %p2;
+	@%p1 bra DONE;
+	div.rn.ftz.f32 %r9, %r3, %r1;
+DONE:
+	st.global.b32 [%rd2], %r9;
+	ret;
+}

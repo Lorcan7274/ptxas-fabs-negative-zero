@@ -1,0 +1,20 @@
+.version 7.8
+.target sm_89
+.address_size 64
+
+// x = in[0]. m = (0 < x under flush-to-zero, or unordered) ? ffffffff : 0;  out[0] = (m == 0) ? 1 : 0.
+// A positive subnormal x is flushed to 0, so 0 < x is false, m = 0 and out[0] = 1. ptxas -O1 and above gives 0.
+// words: in=1 out=1
+// values: floats
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .b32 %r<4>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	set.ltu.ftz.u32.f32 %r2, 0f00000000, %r1;
+	cnot.b32 %r3, %r2;
+	st.global.b32 [%rd2], %r3;
+	ret;
+}

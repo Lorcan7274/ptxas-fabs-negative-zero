@@ -1,0 +1,21 @@
+.version 7.8
+.target sm_89
+.address_size 64
+// words: in=1 out=1
+// values: floats
+// y = in[0] (float bits). out[0] = (y > 0 under flush-to-zero) ? y : 0.
+// A positive subnormal y is flushed to zero by the compare, so the compare is false and the result is +0.0.
+// ptxas 12.5 and later at -O1 and above emit one FMNMX (plain max, no flush) and return the subnormal y.
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<2>;
+	.reg .b32 %r<3>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	setp.ge.ftz.f32 %p1, %r1, 0f00000000;
+	selp.f32 %r2, %r1, 0f00000000, %p1;
+	st.global.b32 [%rd2], %r2;
+	ret;
+}

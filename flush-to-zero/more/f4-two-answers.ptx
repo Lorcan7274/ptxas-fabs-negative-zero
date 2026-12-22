@@ -1,0 +1,31 @@
+.version 7.8
+.target sm_89
+.address_size 64
+// words: in=3 out=2
+// values: floats flags floats
+// F4. One PTX compare, two answers. p1 = (w >= 0 && y == 0 under flush-to-zero).
+// out[0] = p1 ? 64 : 32 (a select on p1).  out[1] = p1 ? 1 : (z / 3) (a branch on p1).
+// For a subnormal y and w >= 0: expected out[0] = 64 and out[1] = 1. ptxas -O1..-O3 gives out[0] = 64 and out[1] = z / 3:
+// it emits the compare twice, FSETP.EQ.FTZ.AND for the select and FSETP.EQ.AND (no .FTZ) for the branch.
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<6>;
+	.reg .b32 %r<14>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];              // y
+	ld.global.b32 %r2, [%rd1+4];            // w
+	ld.global.b32 %r3, [%rd1+8];            // z
+	mov.b32 %r9, 0;
+	setp.ge.s32 %p2, %r2, 0;
+	setp.eq.and.ftz.f32 %p1, %r1, 0f00000000, %p2;
+	selp.b32 %r9, 64, 32, %p1;
+	mov.b32 %r10, 1;
+	@%p1 bra DONE;
+	div.rn.f32 %r10, %r3, 0f40400000;
+DONE:
+	st.global.b32 [%rd2], %r9;
+	st.global.b32 [%rd2+4], %r10;
+	ret;
+}

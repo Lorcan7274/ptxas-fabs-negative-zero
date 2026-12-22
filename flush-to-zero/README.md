@@ -1,4 +1,4 @@
-# ptxas-ftz-compare-in-branch
+# Flush-to-zero lost on float compares
 
 Not yet reported to NVIDIA.
 
@@ -8,7 +8,13 @@ its result is turned into an integer and added to something. A subnormal then no
 compares equal to zero. The same compare outside a block keeps the flag, so one program
 gives two answers for the same value. CUDA C++ built with `nvcc --ftz=true` or
 `--use_fast_math` is affected, and so is PTX loaded through the driver's JIT compiler.
-All 16 ptxas releases I tried, 12.0.140 through 13.5.79, do this. -O0 is correct.
+All 16 ptxas releases I tried, 12.0.140 through 13.5.79, do this. -O0 is correct. (One
+variant, a loop, is correct at -O1 and wrong only at -O2 and -O3.)
+
+This is the best-studied case of a wider problem. ptxas loses the flag on a compare in at
+least three different rewrites, and two of them need no conditional block. They are listed
+under [More ways the flag is lost](#more-ways-the-flag-is-lost). One of them makes a
+division guard fail: [more/guard.cu](more/guard.cu) returns NaN where 0 is due.
 
 ## The C++ that triggers it
 
@@ -133,15 +139,19 @@ ISETP.GE.AND P0, PT, R4, RZ, PT ;
 I looked at the -O3 SASS of all 51 variants below (ptxas 13.5.79). Every variant that
 gives wrong results has a compare with the guard folded in as its last operand and no
 `.FTZ`. No variant that gives right results has one, apart from three whose answer does
-not depend on the flag (`num`, `nan` and `y < FLT_MIN`). A compare that the PTX itself
-combines with a predicate (`setp.le.and.ftz.f32`) keeps the flag. So the flag is lost
+not depend on the flag (`num`, `nan` and `y < FLT_MIN`). The variant whose PTX itself
+combines the compare with a predicate (`setp.le.and.ftz.f32`) keeps the flag, but that
+does not hold in general (see `more/f1-and-branch.ptx` below). So the flag is lost
 where ptxas folds the guard into the compare. I have not verified this for other
 releases or levels.
 
 ## What triggers it
 
-A `setp` with `.ftz` on f32, inside a block that a branch can skip, whose result is
-turned into an integer by `selp` and then added to or subtracted from something.
+A `setp` with `.ftz` on f32 whose result is turned into an integer by `selp` and then
+added to or subtracted from something, where the add sits in a block that a branch can
+skip. The compare and the select do not have to be inside the block: with either of them
+placed before the guard the result is still wrong (`more/f3-compare-before-guard.ptx`,
+`more/f3-select-before-guard.ptx`).
 
 - Twelve compare operators fail: eq, ne, lt, le, gt, ge and the six unordered forms.
   `num` and `nan` give the same answer with or without the flag, so they cannot show it.
@@ -189,7 +199,7 @@ For other architectures I have only the SASS of `repro.ptx`, and none of it was 
 
 - sm_70 to sm_121: every release emits the compare without `.FTZ` at -O1 to -O3 on every
   architecture it supports.
-- sm_50 to sm_62, which only the 12.x releases support: the compare keeps the flag
+- sm_50 to sm_62, which only the 12.x releases support: for `repro.ptx` the compare keeps the flag
   (`FSET.EQ.FTZ.AND`), so going by the SASS these are not affected.
 
 The PTX that nvcc 13.5.79 emits for `repro.cu` fails with all 16 releases at -O3 and
@@ -211,11 +221,45 @@ The nvcc documentation: "--ftz=true flushes denormal values to zero and --ftz=fa
 preserves denormal values. --use_fast_math implies --ftz=true."
 Source: https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/index.html
 
+## More ways the flag is lost
+
+Each file in [more/](more/) is a small kernel, run on the GPU with all 16 releases
+([more/results.txt](more/results.txt)). Unless noted, each is wrong at -O1 to -O3 with all
+16 releases and with the driver JIT, and correct at -O0.
+
+| file | PTX | SASS at -O3 | note |
+|---|---|---|---|
+| `f1-and-branch.ptx` | `setp.eq.and.ftz.f32 p1, y, 0, p2` then `@p1 bra` | `FSETP.EQ.AND` without `.FTZ` and a branch on two predicates | the control writes the same test with `and.pred` and is correct |
+| `f4-two-answers.ptx` | one `.ftz` compare used by a select and by a branch | the compare is emitted twice, once with `.FTZ` and once without | |
+| `ftz-select-minmax.ptx` | `setp.gt.ftz.f32 p, y, 0` then `selp.f32 r, y, 0, p` | `FMNMX` without `.FTZ` | no branch. Wrong from 12.5.82; 12.0.140 to 12.4.131 are correct |
+| `ftz-neg1.ptx` | the same compare, then `selp.f32 -1.0, 0.0` | `FSETP.GT` without `.FTZ` | no branch. `ftz-pos1.ptx` (1.0 in place of -1.0) is correct |
+| `ftz-branch.ptx` | the same compare, then a branch that sets 1.0 | `FSET.BF.GT` without `.FTZ` | |
+| `ftz-set-cnot.ptx` | `set.ltu.ftz.u32.f32` then `cnot.b32` | `FSETP.LE` without `.FTZ` | no branch |
+
+Three more need PTX that mixes instructions with and without `.ftz`, which I did not see
+nvcc emit: `ftz-mulzero-eq-subnormal.ptx`, `ftz-mulzero-neu-subnormal.ptx`,
+`ftz-range-subnormal-const.ptx` and `ftz-add-compare.ptx`. In each, ptxas reasons about
+the unflushed value and then applies the answer to a `.ftz` compare.
+
+From C++:
+
+- [more/guard.cu](more/guard.cu) is a weighted mean whose division is guarded by a count of
+  the non-zero weights. With `nvcc --ftz=true` or `--use_fast_math` it returns NaN for
+  subnormal weights where 0 is due; with `-Xptxas -O0` it is correct.
+- `x <= 0.0f ? x : 0.0f` under `--ftz=true` returns 0 for a positive subnormal x where x
+  is due (the min/max row, from ptxas 12.5.82).
+- I did not see nvcc emit the `setp...and` form of the first row. Upstream clang with
+  `-fcuda-flush-denormals-to-zero` does emit it for `if (a == 0.0f && b == 0.0f)`. I did
+  not run that case myself.
+
 ## Workaround
 
 - `-Xptxas -O0` gives correct results. It turns ptxas optimization off for every kernel
   in the file. I did not measure the slowdown. `-G` is correct as well.
-- In source, three changes gave correct results: doing the compares before the `if`s,
+- For PTX loaded through the driver, `CU_JIT_OPTIMIZATION_LEVEL` 0 gave correct results
+  for every file here.
+- In source, three changes gave correct results: doing the compares before the `if`s
+  (this works because nvcc then emits no inner branch, not because of where the compare is),
   testing the exponent bits, and writing `fabsf(x) < FLT_MIN`. The last two do not
   depend on flush-to-zero at all. All three are in [forms.cu](forms.cu), each in its own
   kernel.
@@ -256,4 +300,4 @@ and checksums are in [results/environment.md](results/environment.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](../LICENSE).

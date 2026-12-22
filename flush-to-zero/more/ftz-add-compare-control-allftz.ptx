@@ -1,0 +1,21 @@
+.version 7.8
+.target sm_89
+.address_size 64
+// words: in=2 out=1
+// values: floats floats
+// control: the add has .ftz too. Correct.
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<4>;
+	.reg .b32 %r<8>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	ld.global.b32 %r2, [%rd1+4];
+	add.ftz.f32 %r3, %r1, %r2;
+	setp.gt.ftz.f32 %p1, %r3, 0f00000000;
+	selp.b32 %r7, 1, 0, %p1;
+	st.global.b32 [%rd2], %r7;
+	ret;
+}

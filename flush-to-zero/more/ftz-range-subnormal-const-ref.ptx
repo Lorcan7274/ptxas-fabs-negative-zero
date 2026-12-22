@@ -1,0 +1,20 @@
+.version 7.8
+.target sm_89
+.address_size 64
+// words: in=1 out=1
+// values: floats
+// integer-only reference: 1 when |x| bits >= 0x00800000 (normal, inf or NaN), else 0.
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<4>;
+	.reg .b32 %r<8>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	and.b32 %r3, %r1, 2147483647;
+	setp.ge.u32 %p1, %r3, 8388608;
+	selp.b32 %r7, 1, 0, %p1;
+	st.global.b32 [%rd2], %r7;
+	ret;
+}

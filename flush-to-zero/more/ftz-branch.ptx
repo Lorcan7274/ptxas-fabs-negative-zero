@@ -1,0 +1,23 @@
+.version 7.8
+.target sm_89
+.address_size 64
+
+// r = 0.0; if (x >.ftz 0.0) r = 1.0. A positive subnormal x must give 0.0.
+// words: in=1 out=1
+// values: floats
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p;
+	.reg .b32 %x, %y, %t, %r;
+	.reg .b64 %pi, %po;
+	ld.param.u64 %pi, [in];
+	ld.param.u64 %po, [out];
+	ld.global.b32 %x, [%pi+0];
+	setp.gt.ftz.f32 %p, %x, 0f00000000;
+	mov.f32 %r, 0f00000000;
+	@!%p bra L;
+	mov.f32 %r, 0f3F800000;
+L:
+	st.global.b32 [%po], %r;
+	ret;
+}

@@ -1,0 +1,21 @@
+.version 7.8
+.target sm_89
+.address_size 64
+// words: in=1 out=1
+// values: floats
+// x = in[0]. out = (x * 0.0 != 1.4e-45, unordered, flush-to-zero) ? 1 : 0. Must be 1 for x = NaN or +-inf, else 0.
+// ptxas -O1 and above store the constant 0: an unordered compare folded to false.
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<4>;
+	.reg .b32 %r<8>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	mul.f32 %r3, %r1, 0f00000000;
+	setp.neu.ftz.f32 %p1, %r3, 0f00000001;
+	selp.b32 %r7, 1, 0, %p1;
+	st.global.b32 [%rd2], %r7;
+	ret;
+}
