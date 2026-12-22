@@ -20,6 +20,50 @@ driver JIT: 5    driver JIT at optimization level 0: ok
 differences first seen in 12.0.140 -O1 (5 cases):
    in=[80000000 00000001] want=[00000001] got=[00000000]
    in=[80000000 00000002] want=[00000001] got=[00000000]
+== found-by-fuzzer/branch-one-or-ones.ptx  (entry k, in=1 out=1, 6 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         5          5          5          
+12.1.105  ok         5          5          5          
+12.2.91   ok         5          5          5          
+12.2.140  ok         5          5          5          
+12.3.107  ok         5          5          5          
+12.4.131  ok         5          5          5          
+12.5.82   ok         5          5          5          
+12.6.85   ok         5          5          5          
+12.8.93   ok         5          5          5          
+12.9.86   ok         5          5          5          
+13.0.88   ok         5          5          5          
+13.1.115  ok         5          5          5          
+13.2.86   ok         5          5          5          
+13.3.73   ok         5          5          5          
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (5 cases):
+   in=[00000001] want=[3f800000] got=[ffffffff]
+   in=[00000002] want=[3f800000] got=[ffffffff]
+== found-by-fuzzer/cvt-rzi-rounding.ptx  (entry k, in=2 out=1, 1024 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         12         12         12         
+12.1.105  ok         12         12         12         
+12.2.91   ok         12         12         12         
+12.2.140  ok         12         12         12         
+12.3.107  ok         12         12         12         
+12.4.131  ok         12         12         12         
+12.5.82   ok         12         12         12         
+12.6.85   ok         12         12         12         
+12.8.93   ok         12         12         12         
+12.9.86   ok         12         12         12         
+13.0.88   ok         12         12         12         
+13.1.115  ok         12         12         12         
+13.2.86   ok         12         12         12         
+13.3.73   ok         12         12         12         
+13.4.92   ok         12         12         12         
+13.5.79   ok         12         12         12         
+driver JIT: 12    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (12 cases):
+   in=[00800000 ff7fffff] want=[00000003] got=[00000004]
+   in=[80800000 7f7fffff] want=[00000003] got=[00000004]
 == found-by-fuzzer/loop-reorder.ptx  (entry k, in=2 out=1, 192 cases, sm_89, reference: 13.5.79 -O0)
 ptxas     -O0        -O1        -O2        -O3        
 12.0.140  ok         ok         ok         ok         
@@ -42,6 +86,28 @@ driver JIT: 52    driver JIT at optimization level 0: ok
 differences first seen in 13.1.115 -O1 (52 cases):
    in=[00000001 00000001] want=[00000001] got=[00000000]
    in=[00000001 00000002] want=[00000002] got=[00000000]
+== found-by-fuzzer/neg-phi-icmp.ptx  (entry k, in=2 out=1, 192 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         25         25         25         
+12.1.105  ok         25         25         25         
+12.2.91   ok         25         25         25         
+12.2.140  ok         25         25         25         
+12.3.107  ok         25         25         25         
+12.4.131  ok         25         25         25         
+12.5.82   ok         25         25         25         
+12.6.85   ok         25         25         25         
+12.8.93   ok         25         25         25         
+12.9.86   ok         25         25         25         
+13.0.88   ok         25         25         25         
+13.1.115  ok         25         25         25         
+13.2.86   ok         25         25         25         
+13.3.73   ok         25         25         25         
+13.4.92   ok         25         25         25         
+13.5.79   ok         25         25         25         
+driver JIT: 25    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (25 cases):
+   in=[00000000 00000001] want=[00000001] got=[00000000]
+   in=[00000000 00000002] want=[00000001] got=[00000000]
 == found-by-fuzzer/predset.ptx  (entry k, in=3 out=1, 2000 cases, sm_89, reference: found-by-fuzzer/predset-ref.ptx built by 13.5.79 -O0)
 ptxas     -O0        -O1        -O2        -O3        
 12.0.140  349        349        349        349        
@@ -130,3 +196,90 @@ driver JIT: 1684    driver JIT at optimization level 0: ok
 differences first seen in 12.0.140 -O1 (1684 cases):
    in=[00000000 00000000 00000000 00000000] want=[00000000 00000000] got=[3f800000 00000000]
    in=[80000000 80000000 80000000 80000000] want=[00000000 00000001] got=[3f800000 00000001]
+== found-by-fuzzer/set-float-as-int.ptx  (entry k, in=1 out=1, 32 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         20         20         20         
+12.1.105  ok         20         20         20         
+12.2.91   ok         20         20         20         
+12.2.140  ok         20         20         20         
+12.3.107  ok         20         20         20         
+12.4.131  ok         20         20         20         
+12.5.82   ok         20         20         20         
+12.6.85   ok         20         20         20         
+12.8.93   ok         20         20         20         
+12.9.86   ok         20         20         20         
+13.0.88   ok         20         20         20         
+13.1.115  ok         20         20         20         
+13.2.86   ok         20         20         20         
+13.3.73   ok         20         20         20         
+13.4.92   ok         20         20         20         
+13.5.79   ok         20         20         20         
+driver JIT: 20    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (20 cases):
+   in=[00000000] want=[b0810204] got=[bf800000]
+   in=[80000000] want=[b0810204] got=[bf800000]
+== found-by-fuzzer/set-int-as-float.ptx  (entry k, in=1 out=1, 15 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         1          1          1          
+12.1.105  ok         1          1          1          
+12.2.91   ok         1          1          1          
+12.2.140  ok         1          1          1          
+12.3.107  ok         1          1          1          
+12.4.131  ok         1          1          1          
+12.5.82   ok         1          1          1          
+12.6.85   ok         1          1          1          
+12.8.93   ok         1          1          1          
+12.9.86   ok         1          1          1          
+13.0.88   ok         1          1          1          
+13.1.115  ok         1          1          1          
+13.2.86   ok         1          1          1          
+13.3.73   ok         1          1          1          
+13.4.92   ok         1          1          1          
+13.5.79   ok         1          1          1          
+driver JIT: 1    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (1 cases):
+   in=[00000000] want=[3f800000] got=[00000000]
+== found-by-fuzzer/set-int-eq-one.ptx  (entry k, in=1 out=1, 15 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         12         12         12         
+12.1.105  ok         12         12         12         
+12.2.91   ok         12         12         12         
+12.2.140  ok         12         12         12         
+12.3.107  ok         12         12         12         
+12.4.131  ok         12         12         12         
+12.5.82   ok         12         12         12         
+12.6.85   ok         12         12         12         
+12.8.93   ok         12         12         12         
+12.9.86   ok         12         12         12         
+13.0.88   ok         12         12         12         
+13.1.115  ok         12         12         12         
+13.2.86   ok         12         12         12         
+13.3.73   ok         12         12         12         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (12 cases):
+   in=[00000000] want=[00000000] got=[00000001]
+   in=[00000001] want=[00000000] got=[00000001]
+== found-by-fuzzer/sqrt-after-overwrite.ptx  (entry k, in=3 out=3, 2000 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         702        702        702        
+13.2.86   ok         702        702        702        
+13.3.73   ok         702        702        702        
+13.4.92   ok         702        702        702        
+13.5.79   ok         702        702        702        
+driver JIT: 702    driver JIT at optimization level 0: ok
+differences first seen in 13.1.115 -O1 (702 cases):
+   in=[3f000000 3f000000 00000000] want=[a5a5a5a5 3f3504f3 00000000] got=[a5a5a5a5 3eb504f4 00000000]
+   in=[bf000000 bf000000 00000000] want=[a5a5a5a5 3f3504f3 00000000] got=[a5a5a5a5 3eb504f4 00000000]

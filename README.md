@@ -16,7 +16,7 @@ every case except the two marked below.
 | [nan-compare](nan-compare/) | An ordered compare is folded to true for NaN | `w = x*x; if (!(w >= 0.0f)) w = 0.0f;` lets NaN through | all 16 |
 | [clamp](clamp/) | `max(min(x, 1), 0)` becomes a saturating add | `fmaxf(fminf(NaN, 1.0f), 0.0f)` gives 0, not 1 | all 16 |
 | [constant-folding](constant-folding/) | Two constant expressions are folded to the wrong value | not looked for | all 16; one case correct in 13.0.88 to 13.4.92 |
-| [found-by-fuzzer](found-by-fuzzer/) | Six kernels from a random PTX generator, among them a loop bug new in 13.1.115 and two that are wrong at -O0 too | not looked for | see the folder |
+| [found-by-fuzzer](found-by-fuzzer/) | Thirteen kernels from a random PTX generator, among them two bugs new in 13.1.115 (one makes sqrt(1.0) come out as 0.5), a conversion that rounds the wrong way, and two that are wrong at -O0 too | not looked for | see the folder |
 
 A separate bug, where SASS reads registers that nothing wrote, has its own repository:
 https://github.com/Lorcan7274/ptxas-copysign-unwritten-predicate
@@ -70,18 +70,21 @@ Projects I know of that test ptxas with generated programs: CUDAsmith, FuzzX, an
 Templates" (Zhang et al., 2026).
 
 I read the 87 ptxas cases FuzzX publishes (its `ptx/known-miscompiles` folder, commit
-ee2d7ca of 6 August 2026) and found none that describes a bug in this repository. Almost
-all of them are about integer instructions and loops; none uses a NaN, a negative zero,
-a subnormal or `copysign`. The nearest are:
+ee2d7ca of 6 August 2026). Almost all of them are about integer instructions and loops;
+none uses a NaN, a negative zero, a subnormal or `copysign`. Two files in
+`found-by-fuzzer/` look like bugs FuzzX already lists, and both are correct from 13.4.92:
 
-- m013 and m047, where a `set` or `selp.b32` result of ffffffff is mishandled by a later
-  integer compare. `found-by-fuzzer/selb32-fcmp.ptx` also starts from `selp.b32 -1, 0`,
-  but goes wrong in a float compare.
-- m061, a guarded `neg.f32` that is wrong at -O0, like the two guarded kernels in
-  `found-by-fuzzer/`. A guarded `neg.f32` gave correct results in my test, so I count it
-  as a different bug.
-- m085, where a register set to the bits of 1.0f keeps that value across a write that
-  should replace it. `sign-of-zero/` also involves a constant 1.0, but needs a -0.0.
+- `set-int-eq-one.ptx` looks like m013, where the ffffffff that `set` writes is taken
+  for 1. m047 is the same with `selp.b32`.
+- `branch-one-or-ones.ptx` looks like m085, where a register set to the bits of 1.0f
+  keeps or loses that value across a branch.
+
+The other files in `found-by-fuzzer/` that involve `set` or `selp.b32` are still wrong
+with 13.5.79 and go wrong in a float instruction, which none of the FuzzX cases does. I
+count them as related but not the same. I found nothing in FuzzX's list that matches the
+other folders. m061 is a guarded `neg.f32` that is wrong at -O0, like the two guarded
+kernels in `found-by-fuzzer/`; a guarded `neg.f32` gave correct results in my test, so I
+count it as a different bug.
 
 This was a comparison by reading, not by running their files. I have not compared with
 the bugs the other two projects found, so some of these may still be known to NVIDIA.

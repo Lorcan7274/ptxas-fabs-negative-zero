@@ -1,0 +1,25 @@
+.version 7.8
+.target sm_89
+.address_size 64
+// a = in[0], b = in[1]. t = -(a * b) with flush-to-zero; out[0] = t converted to an unsigned integer,
+// rounding toward zero (cvt.rzi). For a = 0.5, b = -3.1415927: t = 1.5707964, out[0] = 1.
+// ptxas -O1+ gives 2: the three float instructions are folded into the conversion (F2I.FTZ.U32.NTZ -R0)
+// and its round-toward-zero mode is lost. All four instructions are needed, as far as I could tell.
+// words: in=2 out=1
+// values: floats floats
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<4>;
+	.reg .b32 %r<8>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	ld.global.b32 %r2, [%rd1+4];
+	fma.rn.ftz.f32 %r3, %r2, %r1, 0f00000000;
+	neg.ftz.f32 %r4, %r3;
+	min.ftz.f32 %r5, %r4, %r4;
+	cvt.rzi.u32.f32 %r6, %r5;
+	st.global.b32 [%rd2], %r6;
+	ret;
+}

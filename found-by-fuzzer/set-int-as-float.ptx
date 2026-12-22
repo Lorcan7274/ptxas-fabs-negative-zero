@@ -1,0 +1,21 @@
+.version 7.8
+.target sm_89
+.address_size 64
+// x = in[0]. s = (x == 0 as integers) ? ffffffff : 0.
+// out[0] = (s >= 0.0 or unordered) ? 1.0 : 0.0, with s read as a float. ffffffff is a NaN, so this is
+// 1.0 (3f800000) for every x. ptxas -O1+ gives 0 when x == 0.
+// words: in=1 out=1
+// values: ints
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<4>;
+	.reg .b32 %r<8>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	set.eq.u32.s32 %r3, 0, %r1;
+	set.geu.f32.f32 %r4, %r3, 0f00000000;
+	st.global.b32 [%rd2], %r4;
+	ret;
+}

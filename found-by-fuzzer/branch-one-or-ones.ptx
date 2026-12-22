@@ -1,0 +1,25 @@
+.version 7.8
+.target sm_89
+.address_size 64
+// flag = in[0]. out[0] = (flag != 0) ? 3f800000 : ffffffff, written as a branch.
+// ptxas up to 13.3.73 at -O1 and above stores ffffffff for every flag.
+// words: in=1 out=1
+// values: flags
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<4>;
+	.reg .b32 %r<8>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	setp.ne.b32 %p1, %r1, 0;
+	@%p1 bra L4;
+	mov.b32 %r3, 4294967295;
+	bra L5;
+L4:
+	mov.b32 %r3, 1065353216;
+L5:
+	st.global.b32 [%rd2], %r3;
+	ret;
+}

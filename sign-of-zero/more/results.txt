@@ -326,6 +326,28 @@ ptxas     -O0        -O1        -O2        -O3
 driver JIT: ok    driver JIT at optimization level 0: ok
 differences first seen in 12.0.140 -O1 (1 cases):
    in=[00000000] want=[80000000] got=[00000000]
+== sign-of-zero/more/select-set-neg.ptx  (entry k, in=1 out=1, 32 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         20         20         20         
+12.1.105  ok         20         20         20         
+12.2.91   ok         20         20         20         
+12.2.140  ok         20         20         20         
+12.3.107  ok         20         20         20         
+12.4.131  ok         20         20         20         
+12.5.82   ok         20         20         20         
+12.6.85   ok         20         20         20         
+12.8.93   ok         20         20         20         
+12.9.86   ok         20         20         20         
+13.0.88   ok         20         20         20         
+13.1.115  ok         20         20         20         
+13.2.86   ok         20         20         20         
+13.3.73   ok         20         20         20         
+13.4.92   ok         20         20         20         
+13.5.79   ok         20         20         20         
+driver JIT: 20    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (20 cases):
+   in=[00000000] want=[80000000] got=[00000000]
+   in=[80000000] want=[80000000] got=[00000000]
 == sign-of-zero/more/select-slct.ptx  (entry k, in=1 out=1, 15 cases, sm_89, reference: 13.5.79 -O0)
 ptxas     -O0        -O1        -O2        -O3        
 12.0.140  ok         4          4          4          

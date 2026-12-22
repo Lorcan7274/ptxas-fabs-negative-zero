@@ -1,0 +1,22 @@
+.version 7.8
+.target sm_89
+.address_size 64
+// x = in[0]. s = (x >= -1 as signed integers) ? ffffffff : 0   (set writes all ones for true)
+// out[0] = (s == 1) ? 1 : 0, which is 0 for every x. ptxas -O1+ gives 1 when the compare is true:
+// it treats the result of `set` as 1.
+// words: in=1 out=1
+// values: ints
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<4>;
+	.reg .b32 %r<8>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	set.ge.u32.s32 %r3, %r1, -1;
+	setp.eq.b32 %p1, %r3, 1;
+	selp.b32 %r4, 1, 0, %p1;
+	st.global.b32 [%rd2], %r4;
+	ret;
+}

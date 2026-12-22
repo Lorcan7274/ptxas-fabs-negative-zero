@@ -236,10 +236,13 @@ Each file in [more/](more/) is a small kernel, run on the GPU with all 16 releas
 | `ftz-branch.ptx` | the same compare, then a branch that sets 1.0 | `FSET.BF.GT` without `.FTZ` | |
 | `ftz-set-cnot.ptx` | `set.ltu.ftz.u32.f32` then `cnot.b32` | `FSETP.LE` without `.FTZ` | no branch |
 
-Three more need PTX that mixes instructions with and without `.ftz`, which I did not see
+Some more need PTX that mixes instructions with and without `.ftz`, which I did not see
 nvcc emit: `ftz-mulzero-eq-subnormal.ptx`, `ftz-mulzero-neu-subnormal.ptx`,
 `ftz-range-subnormal-const.ptx` and `ftz-add-compare.ptx`. In each, ptxas reasons about
-the unflushed value and then applies the answer to a `.ftz` compare.
+the unflushed value and then applies the answer to a `.ftz` compare. `ftz-setp-sum.ptx`
+and `ftz-set-sum.ptx` (found by the fuzzer) are the other way round: `x + x < 0` with a
+`.ftz` compare is answered by testing `x`, which is flushed, although `x + x` is a normal
+number.
 
 From C++:
 

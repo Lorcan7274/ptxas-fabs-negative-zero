@@ -414,3 +414,45 @@ driver JIT: 2    driver JIT at optimization level 0: ok
 differences first seen in 12.0.140 -O1 (2 cases):
    in=[00000001] want=[00000001] got=[00000000]
    in=[007fffff] want=[00000001] got=[00000000]
+== flush-to-zero/more/ftz-setp-sum.ptx  (entry k, in=1 out=1, 32 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         1          1          1          
+12.1.105  ok         1          1          1          
+12.2.91   ok         1          1          1          
+12.2.140  ok         1          1          1          
+12.3.107  ok         1          1          1          
+12.4.131  ok         1          1          1          
+12.5.82   ok         1          1          1          
+12.6.85   ok         1          1          1          
+12.8.93   ok         1          1          1          
+12.9.86   ok         1          1          1          
+13.0.88   ok         1          1          1          
+13.1.115  ok         1          1          1          
+13.2.86   ok         1          1          1          
+13.3.73   ok         1          1          1          
+13.4.92   ok         1          1          1          
+13.5.79   ok         1          1          1          
+driver JIT: 1    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (1 cases):
+   in=[807fffff] want=[00000001] got=[00000000]
+== flush-to-zero/more/ftz-set-sum.ptx  (entry k, in=1 out=1, 32 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         1          1          1          
+12.1.105  ok         1          1          1          
+12.2.91   ok         1          1          1          
+12.2.140  ok         1          1          1          
+12.3.107  ok         1          1          1          
+12.4.131  ok         1          1          1          
+12.5.82   ok         1          1          1          
+12.6.85   ok         1          1          1          
+12.8.93   ok         1          1          1          
+12.9.86   ok         1          1          1          
+13.0.88   ok         1          1          1          
+13.1.115  ok         1          1          1          
+13.2.86   ok         1          1          1          
+13.3.73   ok         1          1          1          
+13.4.92   ok         1          1          1          
+13.5.79   ok         1          1          1          
+driver JIT: 1    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (1 cases):
+   in=[807fffff] want=[ffffffff] got=[00000000]

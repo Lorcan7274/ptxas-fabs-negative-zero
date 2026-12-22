@@ -219,7 +219,8 @@ integer compare on the older releases it is `SEL R7, RZ, 0x3f800000`. A sweep of
 constants against each other found only the pairs of 1.0 or -1.0 with -0.0; 2.0, 3.0 and
 other whole numbers are not folded. The fold does not happen when the condition is two
 compares joined with `and.pred` (`more/select-control-and-pred.ptx`), for f64, or for
-`selp.b32` on the same bits. `slct.f32.s32` is folded too (`more/select-slct.ptx`).
+`selp.b32` on the same bits. `slct.f32.s32` is folded too (`more/select-slct.ptx`), and so
+is the 1.0 or 0.0 that `set.lt.f32.f32` writes (`more/select-set-neg.ptx`).
 
 In C++ no -0.0 has to be written, because nvcc moves a negation into the select.
 [more/natural.cu](more/natural.cu), nvcc 13.5.79 at its default settings:
