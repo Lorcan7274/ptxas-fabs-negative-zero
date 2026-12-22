@@ -1,0 +1,24 @@
+.version 7.8
+.target sm_89
+.address_size 64
+
+// x = in[0], flag = in[1]. q starts as (x as integer > 5); "@p testp" may replace it only when flag != 0.
+// Expected: out[0] = flag != 0 ? isfinite(x) : (int)x > 5.   ptxas ignores the guard: out[0] = isfinite(x) always.
+// words: in=2 out=1
+// values: floats flags
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<3>;
+	.reg .b32 %r<4>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	ld.global.b32 %r2, [%rd1+4];
+	setp.ne.b32 %p1, %r2, 0;
+	setp.gt.s32 %p2, %r1, 5;
+	@%p1 testp.finite.f32 %p2, %r1;
+	selp.b32 %r3, 1, 0, %p2;
+	st.global.b32 [%rd2], %r3;
+	ret;
+}
