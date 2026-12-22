@@ -1,0 +1,101 @@
+== constant-folding/fold-excess-ctl.ptx  (entry k, in=1 out=1, 32 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+== constant-folding/fold-excess.ptx  (entry k, in=1 out=1, 6 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         6          6          6          
+12.1.105  ok         6          6          6          
+12.2.91   ok         6          6          6          
+12.2.140  ok         6          6          6          
+12.3.107  ok         6          6          6          
+12.4.131  ok         6          6          6          
+12.5.82   ok         6          6          6          
+12.6.85   ok         6          6          6          
+12.8.93   ok         6          6          6          
+12.9.86   ok         6          6          6          
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         6          6          6          
+driver JIT: 6    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (6 cases):
+   in=[00000000] want=[4b800002] got=[4b800001]
+   in=[00000001] want=[4b800002] got=[4b800001]
+== constant-folding/fold-ftz.ptx  (entry k, in=1 out=1, 6 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         6          6          6          
+12.1.105  ok         6          6          6          
+12.2.91   ok         6          6          6          
+12.2.140  ok         6          6          6          
+12.3.107  ok         6          6          6          
+12.4.131  ok         6          6          6          
+12.5.82   ok         6          6          6          
+12.6.85   ok         6          6          6          
+12.8.93   ok         6          6          6          
+12.9.86   ok         6          6          6          
+13.0.88   ok         6          6          6          
+13.1.115  ok         6          6          6          
+13.2.86   ok         6          6          6          
+13.3.73   ok         6          6          6          
+13.4.92   ok         6          6          6          
+13.5.79   ok         6          6          6          
+driver JIT: 6    driver JIT at optimization level 0: ok
+differences first seen in 12.0.140 -O1 (6 cases):
+   in=[00000000] want=[7fffffff] got=[7f800000]
+   in=[00000001] want=[7fffffff] got=[7f800000]
+== constant-folding/fold-ftz-rn.ptx  (entry k, in=1 out=1, 6 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+== constant-folding/fold-one.ptx  (entry k, in=1 out=1, 6 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok

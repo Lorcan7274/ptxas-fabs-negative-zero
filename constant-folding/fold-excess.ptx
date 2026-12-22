@@ -1,0 +1,22 @@
+.version 7.8
+.target sm_89
+.address_size 64
+
+// r = (16777218.0 + 1.0) - 1.0 with .rn on both. IEEE: 16777219 rounds to 16777220 (4B800002), minus 1 rounds to 4B800002.
+// The input word is ignored. ptxas -O1+ stores 4B800001.
+// words: in=1 out=1
+// values: flags
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p;
+	.reg .b32 %x, %y, %t, %r;
+	.reg .b64 %pi, %po;
+	ld.param.u64 %pi, [in];
+	ld.param.u64 %po, [out];
+	ld.global.b32 %x, [%pi+0];
+	mov.f32 %t, 0f4B800001;
+	add.rn.f32 %t, %t, 0f3F800000;
+	sub.rn.f32 %r, %t, 0f3F800000;
+	st.global.b32 [%po], %r;
+	ret;
+}
