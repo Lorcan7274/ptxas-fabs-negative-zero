@@ -16,7 +16,7 @@
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 PTX=${PTX:-$here/repro.ptx}
-ARCHS=${ARCHS:-"sm_50 sm_52 sm_53 sm_60 sm_61 sm_62 sm_70 sm_72 sm_75 sm_80 sm_86 sm_87 sm_88 sm_89 sm_90 sm_100 sm_101 sm_103 sm_110 sm_120 sm_121"}
+ARCHS=${ARCHS:-"sm_50 sm_52 sm_53 sm_60 sm_61 sm_62 sm_70 sm_72 sm_75 sm_80 sm_86 sm_87 sm_88 sm_89 sm_90 sm_100 sm_101 sm_103 sm_107 sm_110 sm_120 sm_121"}
 OLEVELS=${OLEVELS:-"0 1 2 3"}
 NVDISASM=${NVDISASM:-$(command -v nvdisasm || echo /opt/cuda/bin/nvdisasm)}
 [ -r "$PTX" ] || { echo "check.sh: cannot read $PTX" >&2; exit 2; }
@@ -41,7 +41,7 @@ while read -r ver p; do
         line="| $ver | $arch |"; any=0
         for o in $OLEVELS; do
             ok=0
-            for pv in 7.8 8.6 8.7; do   # the newest architectures need a newer PTX version
+            for pv in 7.8 8.6 8.7 8.8 9.0 9.4; do   # the newest architectures need a newer PTX version
                 sed -e "s/^\.version .*/.version $pv/" -e "s/^\.target .*/.target $arch/" "$PTX" > "$tmp/k.ptx"
                 "$p" -arch="$arch" -O"$o" "$tmp/k.ptx" -o "$tmp/k.cubin" 2>/dev/null && { ok=1; break; }
             done

@@ -9,7 +9,7 @@ those the PTX is assembled again with only that line lowered, to 8.3 and then 7.
 usage: python3 frontends.py [--arch sm_89] [--ptxas PATH]... [--clang PATH] [--clang-args "..."]
                             [--write results/frontends.md]
        default ptxas: every ~/ptxas-versions/**/ptxas, else ptxas in PATH
-       default clang: the build used for this repo's results; pass --clang "" to skip it
+       default clang: clang in PATH (it needs the NVPTX target); pass --clang "" to skip it
 exit status: 0 if every front end produced PTX, 2 if one failed
 """
 import argparse, ctypes, glob, os, re, shlex, shutil, struct, subprocess, sys, tempfile
@@ -55,8 +55,8 @@ def version(p):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--arch", default="sm_89"); ap.add_argument("--write"); ap.add_argument("--ptxas", action="append")
-    ap.add_argument("--clang", default=os.path.expanduser("~/nvptx-fpclass-scratch/bin/clang.old"))
-    ap.add_argument("--clang-args", default="--target=x86_64-unknown-linux-gnu -resource-dir " + os.path.expanduser("~/nvptx-fpclass-scratch/build/lib/clang/24") + " --cuda-path=/opt/cuda -Wno-unknown-cuda-version")
+    ap.add_argument("--clang", default=shutil.which("clang") or "")
+    ap.add_argument("--clang-args", default="-Wno-unknown-cuda-version")
     a = ap.parse_args()
     cuda.cuMemAlloc_v2.argtypes = [ctypes.POINTER(ctypes.c_uint64), ctypes.c_size_t]
     cuda.cuMemcpyHtoD_v2.argtypes = [ctypes.c_uint64, ctypes.c_char_p, ctypes.c_size_t]

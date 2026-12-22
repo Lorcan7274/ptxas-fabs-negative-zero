@@ -2,6 +2,7 @@
 # Regenerate everything under results/ except environment.md. Needs the GPU, nvcc, nvdisasm, and the
 # ptxas releases under ~/ptxas-versions (see results/environment.md). Takes a few minutes.
 # usage: ./make-results.sh [arch]        default arch: sm_89
+# env: CLANG, CLANG_ARGS (passed to frontends.py; default is clang in PATH)
 set -u
 cd "$(dirname "$0")"
 ARCH=${1:-sm_89}
@@ -10,9 +11,10 @@ PTXAS=$(find "$HOME/ptxas-versions" -path '*/nvidia/*/bin/ptxas' 2>/dev/null | s
 PARGS=$(for p in $PTXAS; do printf -- '--ptxas %s ' "$p"; done)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 gpu=$(nvidia-smi --query-gpu=name,driver_version --format=csv,noheader | head -1)
+python3 run.py --arch "$ARCH" > /dev/null 2>&1; [ $? -le 1 ] || { echo "make-results.sh: run.py could not build or run on the GPU; nothing written" >&2; exit 2; }
 
-python3 variants.py --arch "$ARCH" --write results/variants.md > /dev/null
-python3 frontends.py --arch "$ARCH" --write results/frontends.md > /dev/null
+python3 variants.py --arch "$ARCH" --write results/variants.md > /dev/null || { echo "make-results.sh: variants.py failed" >&2; exit 2; }
+python3 frontends.py --arch "$ARCH" ${CLANG:+--clang "$CLANG"} ${CLANG_ARGS:+--clang-args "$CLANG_ARGS"} --write results/frontends.md > /dev/null
 
 {
     echo "# Coverage"; echo

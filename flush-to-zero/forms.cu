@@ -93,7 +93,9 @@ int main() {
     };
     int bad = 0;
 #define R(K) bad += run<K>(names[K - 1], df, dsel, dout, f, sel);
-    R(1) R(2) R(3) R(4) R(5) R(6) R(7) R(8) R(9) R(10) R(11) R(12) R(13) R(14)
+    R(1) R(2) R(3) R(4) R(5) R(6) R(7) R(8) R(9) R(10) int ctl = run<11>(names[10], df, dsel, dout, f, sel); bad += ctl; R(12) R(13) R(14)
+    // the control has no guards: if it is wrong, the build does not flush subnormals at all
+    if (ctl) { printf("NOT TESTED: subnormals were not flushed to zero. Build with --ftz=true.\n"); return 2; }
     printf("%d of %d forms wrong\n", bad, (int)NFORMS);
     return bad ? 1 : 0;
 }
