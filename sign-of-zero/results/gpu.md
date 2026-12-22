@@ -160,7 +160,7 @@ driver JIT: 1/6 inputs wrong over 3 runs
 ## repro.cu
 
 ```
-$ nvcc  -arch=sm_89 repro.cu -o repro && ./repro
+$ nvcc -arch=sm_89 repro.cu -o repro && ./repro
 flag=0 s=-0   fabsf(s)            got -0    (80000000)  expected 0     (00000000)  WRONG
 flag=0 s=-0   1.0f / fabsf(s)     got -inf  (ff800000)  expected inf   (7f800000)  WRONG
 flag=0 s=-0   copysignf(s, 1.0f)  got -0    (80000000)  expected 0     (00000000)  WRONG

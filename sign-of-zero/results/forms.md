@@ -4,7 +4,7 @@
 printed rows are for `c == false`, where the zero is selected. NVIDIA GeForce RTX 4070 Laptop GPU, 620.85.02 (sm_89), V13.5.79.
 
 ```
-$ nvcc  -arch=sm_89 forms.cu -o forms && ./forms
+$ nvcc -arch=sm_89 forms.cu -o forms && ./forms
 flag=0 fabsf(c ? 2.0f : -0.0f)                      got 80000000  expected 00000000  WRONG
 flag=0 if/else assignment, then fabsf               got 80000000  expected 00000000  WRONG
 flag=0 fabsf(inlined helper returning constants)    got 80000000  expected 00000000  WRONG
