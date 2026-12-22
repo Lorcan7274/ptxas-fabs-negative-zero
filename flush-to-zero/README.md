@@ -1,6 +1,6 @@
 # Flush-to-zero lost on float compares
 
-Not yet reported to NVIDIA.
+Reported to NVIDIA as bug 7347327 (2026-12-22).
 
 A float compare marked `.ftz` must treat subnormal inputs as zero. At -O1 and above,
 ptxas emits such a compare without the flag when it sits inside a conditional block and
