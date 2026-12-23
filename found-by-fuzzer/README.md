@@ -6,7 +6,8 @@ Kernels found by a random PTX generator that compares ptxas -O0 with -O1 to -O3 
 GPU. Each was then run with all 16 releases, 12.0.140 through 13.5.79
 ([results.txt](results.txt), printed by `tools/run-all.sh found-by-fuzzer`). The expected
 value is worked out in the comment at the top of each file. I have reduced them only as
-far as the files show, and I have not looked for the C++ that would reach them.
+far as the files show. I looked for C++ only for `cvt-rzi-rounding.ptx` and found none
+(see below). For the others I have not looked.
 
 | file | what goes wrong at -O1 and above | releases |
 |---|---|---|
@@ -34,6 +35,15 @@ The four `set` and `selp.b32` files and `branch-one-or-ones.ptx` have one thing 
 a register that holds one of two constants is handled as a true/false value, and the
 instruction that reads it gets "true" in its own type (1, 1.0 or all ones) in place of the
 bits that were written.
+
+## C++ for `cvt-rzi-rounding.ptx`
+
+Not found. In PTX the bug needs a `.ftz` add, multiply or fma, then `neg.ftz.f32`, then
+`min.ftz.f32` or `max.ftz.f32` of that value with itself, then `cvt.rzi`. `cvt.rzi.ftz` is
+wrong as well, and so is a min of two registers that hold the same value. A min against a
+constant is correct. nvcc folds `fminf(t, t)` away, and nine kernels that clamp a negated
+sum or product before converting it gave the same results as `-Xptxas -O0` at the default
+flags, with `--ftz=true` and with `--use_fast_math` (3,249 inputs each).
 
 ## The overnight run
 
