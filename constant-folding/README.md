@@ -21,7 +21,35 @@ sign and order variants, and I do not know the rule.
 
 `tools/run-all.sh constant-folding` prints the tables in [results.txt](results.txt).
 
+## C++
+
+nvcc folds ordinary constant arithmetic itself, so ptxas never sees it. These two get through.
+
+[fold-excess.cu](fold-excess.cu), nvcc 13.5.79 at its default settings. nvcc leaves the
+rounding intrinsics alone and emits `add.rn.f32` and `sub.rn.f32` on constants:
+
+```
+$ nvcc -arch=sm_89 fold-excess.cu -o fold-excess && ./fold-excess
+__fsub_rn(__fadd_rn(16777218.0f, 1.0f), 1.0f) = 4b800001  expected 4b800002
+FAIL
+$ nvcc -arch=sm_89 -Xptxas -O0 fold-excess.cu -o fold-excess && ./fold-excess
+__fsub_rn(__fadd_rn(16777218.0f, 1.0f), 1.0f) = 4b800002  expected 4b800002
+PASS
+```
+
+[fold-ftz.cu](fold-ftz.cu) needs `--ftz=true` (or `--use_fast_math`). nvcc then emits
+`mul.ftz.f32` of the two constants:
+
+```
+$ nvcc -arch=sm_89 --ftz=true fold-ftz.cu -o fold-ftz && ./fold-ftz
+1.4e-45f * inf with --ftz=true = inf  expected nan
+FAIL
+$ nvcc -arch=sm_89 --ftz=true -Xptxas -O0 fold-ftz.cu -o fold-ftz && ./fold-ftz
+1.4e-45f * inf with --ftz=true = nan  expected nan
+PASS
+```
+
 ## Not verified
 
 - Any GPU other than an RTX 4070 Laptop (sm_89, driver 620.85.02).
-- Whether C++ compiled by nvcc can reach either case. nvcc folds constants itself.
+- The C++ files with any nvcc other than 13.5.79.
