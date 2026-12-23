@@ -1,0 +1,126 @@
+== overwritten-register/add-after-loop.ptx  (entry k, in=1 out=2, 32 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         5          5          5          
+13.2.86   ok         5          5          5          
+13.3.73   ok         5          5          5          
+13.4.92   ok         5          5          5          
+13.5.79   ok         5          5          5          
+driver JIT: 5    driver JIT at optimization level 0: ok
+differences first seen in 13.1.115 -O1 (5 cases):
+   in=[7fc00000] want=[00000000 00000001] got=[00000000 00000000]
+   in=[ffc00000] want=[00000000 00000001] got=[00000000 00000000]
+== overwritten-register/loop-reorder.ptx  (entry k, in=2 out=1, 192 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         52         52         52         
+13.2.86   ok         52         52         52         
+13.3.73   ok         52         52         52         
+13.4.92   ok         52         52         52         
+13.5.79   ok         52         52         52         
+driver JIT: 52    driver JIT at optimization level 0: ok
+differences first seen in 13.1.115 -O1 (52 cases):
+   in=[00000001 00000001] want=[00000001] got=[00000000]
+   in=[00000001 00000002] want=[00000002] got=[00000000]
+== overwritten-register/neg-min-in-loop.ptx  (entry k, in=2 out=1, 192 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         34         ok         ok         
+13.2.86   ok         34         ok         ok         
+13.3.73   ok         34         ok         ok         
+13.4.92   ok         34         ok         ok         
+13.5.79   ok         34         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+differences first seen in 13.1.115 -O1 (34 cases):
+   in=[80000001 00000002] want=[00000001] got=[00000000]
+   in=[80000001 00000007] want=[00000001] got=[00000000]
+== overwritten-register/sqrt-abs-ok.ptx  (entry k, in=3 out=3, 2000 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok
+== overwritten-register/sqrt-after-overwrite.ptx  (entry k, in=3 out=3, 2000 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         702        702        702        
+13.2.86   ok         702        702        702        
+13.3.73   ok         702        702        702        
+13.4.92   ok         702        702        702        
+13.5.79   ok         702        702        702        
+driver JIT: 702    driver JIT at optimization level 0: ok
+differences first seen in 13.1.115 -O1 (702 cases):
+   in=[3f000000 3f000000 00000000] want=[a5a5a5a5 3f3504f3 00000000] got=[a5a5a5a5 3eb504f4 00000000]
+   in=[bf000000 bf000000 00000000] want=[a5a5a5a5 3f3504f3 00000000] got=[a5a5a5a5 3eb504f4 00000000]
+== overwritten-register/sqrt-no-store-ok.ptx  (entry k, in=3 out=3, 2000 cases, sm_89, reference: 13.5.79 -O0)
+ptxas     -O0        -O1        -O2        -O3        
+12.0.140  ok         ok         ok         ok         
+12.1.105  ok         ok         ok         ok         
+12.2.91   ok         ok         ok         ok         
+12.2.140  ok         ok         ok         ok         
+12.3.107  ok         ok         ok         ok         
+12.4.131  ok         ok         ok         ok         
+12.5.82   ok         ok         ok         ok         
+12.6.85   ok         ok         ok         ok         
+12.8.93   ok         ok         ok         ok         
+12.9.86   ok         ok         ok         ok         
+13.0.88   ok         ok         ok         ok         
+13.1.115  ok         ok         ok         ok         
+13.2.86   ok         ok         ok         ok         
+13.3.73   ok         ok         ok         ok         
+13.4.92   ok         ok         ok         ok         
+13.5.79   ok         ok         ok         ok         
+driver JIT: ok    driver JIT at optimization level 0: ok

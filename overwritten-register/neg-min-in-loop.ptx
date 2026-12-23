@@ -1,0 +1,41 @@
+.version 7.8
+.target sm_89
+.address_size 64
+// x = in[0], n = in[1].
+//   w = x;  do twice { t = w ^ 0x80000000; }                            t = -x
+//   i = 0;  do { m = min(t as float, w as float);  w = 1.0;  i++; } while (i < n);
+//   out[0] = max(m, 0) as signed integers
+// For n >= 2 the last pass computes m = min(-x, 1.0). For x = -1.4e-45 (80000001) that is 00000001, and
+// out[0] = 00000001. ptxas 13.1 and later at -O1 store 00000000: the `xor` is folded into the min as -R
+// (FMNMX R5, -R4, R4), so after `w = 1.0` the min is min(-1.0, 1.0), which is negative.
+// -O2 and -O3 are correct for this file (they unroll the loop and keep x in a second register).
+// Found by tools/ptxfuzz (seed 3, generator ptx), reduced by it; I only renumbered the inputs.
+// words: in=2 out=1
+// values: floats flags
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<3>;
+	.reg .b32 %r<10>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	ld.global.b32 %r2, [%rd1+4];
+	mov.b32 %r3, %r1;
+	mov.b32 %r4, 0;
+L1:
+	xor.b32 %r5, %r3, 2147483648;
+	add.s32 %r4, %r4, 1;
+	setp.lt.s32 %p1, %r4, 2;
+	@%p1 bra L1;
+	mov.b32 %r6, 0;
+L2:
+	min.f32 %r7, %r5, %r3;
+	mov.b32 %r3, 1065353216;
+	add.s32 %r6, %r6, 1;
+	setp.lt.s32 %p2, %r6, %r2;
+	@%p2 bra L2;
+	max.s32 %r8, %r7, 0;
+	st.global.b32 [%rd2], %r8;
+	ret;
+}

@@ -1,0 +1,36 @@
+.version 7.8
+.target sm_89
+.address_size 64
+// x = in[0].
+//   w = x is NaN ? 1 : 0;  t = w & 0x7fffffff;  w0 = w;
+//   do { if (x is NaN) w = 0; } while (1 < w0 as signed integers);     the body runs once
+//   out[0] = w;  out[1] = (t as float) + 0.0
+// For x = NaN: t = 00000001 (1.4e-45), out[1] = 00000001. ptxas 13.1 and later at -O1 and above store
+// 00000000: the `and` is folded into the add as |R| (FADD R7, RZ, |R5|), after `w = 0` has overwritten R5.
+// Found by tools/ptxfuzz (seed 3, generator ptx), reduced by it; I only renumbered the input.
+// words: in=1 out=2
+// values: floats
+.visible .entry k(.param .u64 in, .param .u64 out)
+{
+	.reg .pred %p<3>;
+	.reg .b32 %r<8>;
+	.reg .b64 %rd<3>;
+	ld.param.u64 %rd1, [in];
+	ld.param.u64 %rd2, [out];
+	ld.global.b32 %r1, [%rd1];
+	setp.nan.f32 %p1, 0f00000000, %r1;
+	mov.b32 %r2, 1;
+	@%p1 bra L1;
+	mov.b32 %r2, 0;
+L1:
+	and.b32 %r3, %r2, 2147483647;
+	mov.b32 %r4, %r2;
+L2:
+	selp.b32 %r2, 0, %r2, %p1;
+	setp.lt.s32 %p2, 1, %r4;
+	@%p2 bra L2;
+	add.f32 %r5, %r3, 0f00000000;
+	st.global.b32 [%rd2], %r2;
+	st.global.b32 [%rd2+4], %r5;
+	ret;
+}

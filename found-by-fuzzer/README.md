@@ -10,11 +10,9 @@ far as the files show, and I have not looked for the C++ that would reach them.
 
 | file | what goes wrong at -O1 and above | releases |
 |---|---|---|
-| `loop-reorder.ptx` | In a loop, `and.b32 t, w, 0x7fffffff` is merged into a later `min.f32` as an absolute value of `w`, and runs after `w` has been overwritten. Ordinary values are wrong | 13.1.115 to 13.5.79. Correct up to 13.0.88 |
 | `abs-phi-icmp.ptx` | `abs.f32`, a merge point, then `setp.eq.b32 x, 0` on the bits: the `abs` is done as an integer `IABS`, so -0.0 is not turned into +0.0 | all 16 |
 | `selb32-fcmp.ptx` | `selp.b32 m, -1, 0, p` then `setp.equ.f32 q, m, 0.0`: answered as the integer test `m == 0`, but ffffffff is a NaN and `equ` is true for NaN | all 16 |
 | `selb32-floor-fuzz.ptx` | An integer 0 or 1 from `selp.b32`, rounded down as a float with `cvt.rmi.f32.f32`, becomes 1.0. Not reduced | all 16 |
-| `sqrt-after-overwrite.ptx` | No loop this time: `and.b32 t, x, 0x7fffffff`, then `x = 0` on one path, then `sqrt.rn.f32` of `t`. Part of the square root reads `x` after it was overwritten: sqrt(1.0) comes out as 0.5. Not reduced | 13.1.115 to 13.5.79. Correct up to 13.0.88 |
 | `neg-phi-icmp.ptx` | The same as `abs-phi-icmp.ptx` with `neg.f32` and `setp.lt.s32 x, 0`: the sign bit that `neg` sets is not seen by the integer compare | all 16 |
 | `cvt-rzi-rounding.ptx` | `fma.rn.ftz.f32`, `neg.ftz.f32`, `min.ftz.f32 r, t, t`, then `cvt.rzi.u32.f32`: the conversion becomes `F2I.FTZ.U32.NTZ -R0` and rounds to nearest, so 1.57 becomes 2 | all 16 |
 | `set-int-as-float.ptx` | `set.eq.u32.s32` writes ffffffff for true. Read by a float compare, that is a NaN; ptxas treats it as a plain "true" | all 16 |
@@ -28,9 +26,9 @@ The last two are wrong at every level, so they are compared with the `-ref` file
 them, which writes the guard as a branch. nvcc and LLVM do not put a guard on these
 instructions as far as I have seen, so only hand-written PTX is affected.
 
-`sqrt-after-overwrite.ptx` and `loop-reorder.ptx` look like one bug: an `and` (or `xor`)
-on the sign bit is merged into a later float instruction as an absolute value (or a
-negation) of the source register, and the source register has changed by then.
+Two more kernels from the fuzzer, where a folded `and` or `xor` on the sign bit reads its
+register after it was overwritten, have their own folder:
+[../overwritten-register](../overwritten-register/).
 
 The four `set` and `selp.b32` files and `branch-one-or-ones.ptx` have one thing in common:
 a register that holds one of two constants is handled as a true/false value, and the
@@ -51,7 +49,7 @@ groups it called new. I ran the reduced kernel of each group again with 12.9.86 
   shape the fuzzer did not recognise. Three of them are new files in `sign-of-zero/more`
   and `flush-to-zero/more`.
 - 3 are wrong only with 13.5.79 and not 12.9.86; two of them are the overwritten register
-  above.
+  in [../overwritten-register](../overwritten-register/).
 - 2 are an integer `min`/`max` pair that only 12.9.86 gets wrong.
 - 22 did not show a difference between -O0 and -O3 when run again. Eight of those are
   large kernels that the fuzzer's interpreter disagrees with at every level, and I have

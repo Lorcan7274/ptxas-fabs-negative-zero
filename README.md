@@ -17,7 +17,8 @@ every case except the two marked below.
 | [nan-compare](nan-compare/) | An ordered compare is folded to true for NaN | `w = x*x; if (!(w >= 0.0f)) w = 0.0f;` lets NaN through | all 16 |
 | [clamp](clamp/) | `max(min(x, 1), 0)` becomes a saturating add | `fmaxf(fminf(NaN, 1.0f), 0.0f)` gives 0, not 1 | all 16 |
 | [constant-folding](constant-folding/) | Two constant expressions are folded to the wrong value | not looked for | all 16; one case correct in 13.0.88 to 13.4.92 |
-| [found-by-fuzzer](found-by-fuzzer/) | Thirteen kernels from a random PTX generator, among them two bugs new in 13.1.115 (one makes sqrt(1.0) come out as 0.5), a conversion that rounds the wrong way, and two that are wrong at -O0 too | not looked for | see the folder |
+| [overwritten-register](overwritten-register/) | An `and` or `xor` on the sign bit is folded into a later float instruction and reads its register after it was overwritten: sqrt(1.0) comes out as 0.5 | not found in six tries | 13.1.115 to 13.5.79 |
+| [found-by-fuzzer](found-by-fuzzer/) | Eleven kernels from a random PTX generator, among them a conversion that rounds the wrong way and two that are wrong at -O0 too | not looked for | see the folder |
 
 A separate bug, where SASS reads registers that nothing wrote, has its own repository:
 https://github.com/Lorcan7274/ptxas-copysign-unwritten-predicate
